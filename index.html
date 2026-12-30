@@ -1436,7 +1436,7 @@ $('exportXlsx').onclick = () => {
 $('exportSelXlsx').onclick = () => {
   const stLbl = {qualified:'可組隊', pending:'待同步', not_qualified:'未達標', insufficient:'AS/SAS不足2人'};
   const warnLblMap = {none:'不排除（僅標示警示）', gt0:'排除任一人單年<=0', gte0:'排除任一人單年<0', gte100k:'排除任一人單年<100,000', share85:'排除單人佔比>=85%'};
-  const s1Headers = ['廠區','區域中心','區部','通訊處','指導處經理','區經理代碼','區經理姓名','區經理職級','AS/SAS總數','FYC已載入數','缺漏數','狀態','合格組數','最佳隊員A代碼','最佳隊員A姓名','最佳隊員A職級','A_2025','A_2026','最佳隊員B代碼','最佳隊員B姓名','最佳隊員B職級','B_2025','B_2026','合計2025','合計2026','兩年合計','警示'];
+  const s1Headers = ['廠區','區域中心','區部','通訊處','處經理','區經理代碼','區經理姓名','區經理職級','AS/SAS總數','FYC已載入數','缺漏數','狀態','合格組數','最佳隊員A代碼','最佳隊員A姓名','最佳隊員A職級','A_2025','A_2026','最佳隊員B代碼','最佳隊員B姓名','最佳隊員B職級','B_2025','B_2026','合計2025','合計2026','兩年合計','警示'];
   const s1Rows = selComputed.mgrRows.map(e => [
     e.plant, e.mgr.r, e.mgr.d, e.mgr.o, e.mentor, e.mgr.id, e.mgr.name, e.mgr.rank,
     e.cands.length, e.loadedCount, e.missingCount, stLbl[e.status], e.qualPairs.length,
@@ -1445,7 +1445,7 @@ $('exportSelXlsx').onclick = () => {
     e.best?e.best.s25:'', e.best?e.best.s26:'', e.best?e.best.sumBoth:'',
     e.best ? (e.best.warn.tags.map(t=>t.text).join('、')||'無') : (e.excludedByRule?`已排除${e.excludedByRule}組`:''),
   ]);
-  const s2Headers = ['廠區','區域中心','區部','通訊處','指導處經理','區經理代碼','區經理姓名','區經理職級','隊員A代碼','隊員A姓名','隊員A職級','A_2025','A_2026','隊員B代碼','隊員B姓名','隊員B職級','B_2025','B_2026','合計2025','合計2026','兩年合計','最高單人佔比%','警示'];
+  const s2Headers = ['廠區','區域中心','區部','通訊處','處經理','區經理代碼','區經理姓名','區經理職級','隊員A代碼','隊員A姓名','隊員A職級','A_2025','A_2026','隊員B代碼','隊員B姓名','隊員B職級','B_2025','B_2026','合計2025','合計2026','兩年合計','最高單人佔比%','警示'];
   const s2Rows = selComputed.pairRows.map(pr => [
     PLANT_MAP[pr.mgr.r]?.short||pr.mgr.r, pr.mgr.r, pr.mgr.d, pr.office, pr.mentor, pr.mgr.id, pr.mgr.name, pr.mgr.rank,
     pr.a.p.id, pr.a.p.name, pr.a.p.rank, pr.a.f25, pr.a.f26,
@@ -1453,19 +1453,17 @@ $('exportSelXlsx').onclick = () => {
     pr.s25, pr.s26, pr.sumBoth, Math.round(pr.warn.maxShare*1000)/10,
     pr.warn.tags.map(t=>t.text).join('、')||'無',
   ]);
-  const s3Headers = ['廠區','區域中心','區部','通訊處','業務員代碼','姓名','職級','所屬區經理','直屬主管','FYC狀態','2026 FYC','2025 FYC','2024 FYC'];
+  const s3Headers = ['廠區','區域中心','區部','通訊處','業務員代碼','姓名','職級','所屬區經理','直屬主管','2026 FYC','2025 FYC','2024 FYC'];
   const s3Rows = selComputed.candRows.map(c => [
     c.plant, c.p.r, c.p.d, c.p.o, c.p.id, c.p.name, c.p.rank,
     c.mgrs.length?c.mgrs.map(m=>m.name+'('+m.rank+')').join('、'):'未歸屬UM/SUM',
     c.boss?c.boss.name+'('+c.boss.rank+')':'',
-    c.loaded?'已載入':'待同步',
     c.f26===null?'待同步':c.f26, c.f25===null?'待同步':c.f25, c.f24===null?'待同步':c.f24,
   ]);
   const s4Headers = ['項目','內容'];
   const loaded = getLoadedFycCount();
   const s4Rows = [
     ['匯出時間', new Date().toLocaleString('zh-TW')],
-    ['資料來源模式', fycState.mode==='gdrive'?'Google Drive 即時同步':(fycState.mode==='local'?'本機匯入 Excel':'離線截斷快照')],
     ['組織總人數', people.size],
     ['全公司 FYC 已載入（2025&2026）', loaded],
     ['全公司 FYC 缺漏數', people.size - loaded],
@@ -1479,7 +1477,7 @@ $('exportSelXlsx').onclick = () => {
   const blob = makeWorkbookMulti([
     {name:'區別總覽（最佳組合）', headers:s1Headers, rows:s1Rows, widths:[16,12,15,18,18,13,12,10,11,11,9,10,10,13,12,10,12,12,13,12,10,12,12,13,13,14,22]},
     {name:'全部合格組合明細', headers:s2Headers, rows:s2Rows, widths:[16,12,15,18,18,13,12,10,13,12,10,12,12,13,12,10,12,12,13,13,14,13,22]},
-    {name:'候選個人清單（AS_SAS）', headers:s3Headers, rows:s3Rows, widths:[16,12,15,18,13,12,8,20,18,10,13,13,13]},
+    {name:'候選個人清單（AS_SAS）', headers:s3Headers, rows:s3Rows, widths:[16,12,15,18,13,12,8,20,18,13,13,13]},
     {name:'條件與缺漏說明', headers:s4Headers, rows:s4Rows, widths:[28,56]},
   ]);
   const a=document.createElement('a');
