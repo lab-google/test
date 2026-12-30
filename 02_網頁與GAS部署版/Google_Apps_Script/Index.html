@@ -1,0 +1,1794 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>業務組織圖｜2027 台積電駐廠人員遴選</title>
+<style>
+:root{
+  --ink:#162c40;--muted:#5c7284;--line:#d9e3eb;--accent:#087e89;--accent-dark:#06636c;
+  --accent-soft:#e6f6f6;--bg:#f2f6fa;--white:#fff;--navy:#123449;
+  --ok:#0d7a52;--ok-bg:#e6f6ee;--ok-bd:#a8dfc3;
+  --warn:#9a5b00;--warn-bg:#fff5e0;--warn-bd:#f0cf86;
+  --err:#a12828;--err-bg:#fdecec;--err-bd:#f1b8b8;
+  --pend:#4e5f70;--pend-bg:#eef2f6;--pend-bd:#cbd6e0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:14px/1.5 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink)}
+button,input,select{font:inherit}
+button{cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #68c8c6;outline-offset:2px}
+header{background:var(--navy);color:white;padding:18px clamp(14px,3.5vw,40px);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header h1{margin:0;font-size:22px;letter-spacing:.5px}
+header p{margin:3px 0 0;color:#bad1df;font-size:12px}
+.head-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;width:min(790px,100%);justify-content:flex-end}
+.search{position:relative;flex:1;min-width:230px}
+.search input{width:100%;border:1px solid #6c899b;background:#fff;color:#172d3d;border-radius:8px;padding:10px 12px}
+.results{position:absolute;z-index:40;top:44px;left:0;right:0;background:white;color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px #102f4938;max-height:360px;overflow:auto}
+.results:empty{display:none}
+.results button{display:block;width:100%;text-align:left;background:white;border:0;border-bottom:1px solid var(--line);padding:9px 12px}
+.results button:hover{background:var(--accent-soft)}
+.results small{display:block;color:var(--muted)}
+.import-btn{background:#1c536d;color:#fff;border:1px solid #5395a8;border-radius:8px;padding:10px 14px;font-weight:700;font-size:13px;white-space:nowrap}
+.import-btn:hover{background:#087e89;border-color:#8dd5da}
+main{padding:18px clamp(12px,2.5vw,34px) 32px;max-width:1760px;margin:auto}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:12px}
+.stat{padding:13px 16px;background:white;border:1px solid var(--line);border-radius:11px}
+.stat span{display:block;color:var(--muted);font-size:12px}
+.stat strong{font-size:24px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.stat small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.stat.good strong{color:var(--ok)}
+.stat.amber strong{color:var(--warn)}
+.syncstatus{font-size:12px;color:#3d5568;background:#e9f1f6;border:1px solid #cfdde7;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.syncstatus.complete{background:var(--ok-bg);border-color:var(--ok-bd);color:#14563d}
+.syncstatus.partial{background:var(--warn-bg);border-color:var(--warn-bd);color:#754500}
+.syncstatus.err{background:var(--err-bg);border-color:var(--err-bd);color:var(--err)}
+.viewtabs{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+.viewtabs button{border:1px solid #c5d6e1;border-radius:9px;padding:10px 18px;background:white;font-weight:700;font-size:14px}
+.viewtabs button.active{color:white;background:var(--accent);border-color:var(--accent)}
+.viewtabs button:hover:not(.active){border-color:var(--accent);color:var(--accent)}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:18px}
+.panel h2{margin:0 0 10px;font-size:19px}
+.hidden{display:none!important}
+.btn{border:1px solid #c6d7e2;background:white;padding:7px 11px;border-radius:7px;font-weight:600;font-size:13px}
+.btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-sm{padding:4px 8px;font-size:12px;border-radius:6px}
+.primary{background:var(--accent);border:1px solid var(--accent);color:white;border-radius:8px;padding:9px 14px;font-weight:700;font-size:13px;white-space:nowrap}
+.primary:hover:not(:disabled){background:var(--accent-dark)}
+.primary:disabled{opacity:.5;cursor:not-allowed}
+.controls{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+/* Selection Tab */
+.banner{padding:11px 14px;border-radius:10px;font-size:13px;margin-bottom:14px;border:1px solid var(--warn-bd);background:var(--warn-bg);color:#6e4000}
+.banner.ok{border-color:var(--ok-bd);background:var(--ok-bg);color:#0d573a}
+.plant-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:13px}
+.plant-card{text-align:left;background:#f8fbfd;border:1.5px solid var(--line);border-radius:11px;padding:12px 14px;transition:.15s}
+.plant-card:hover,.plant-card.active{border-color:var(--accent);background:var(--accent-soft)}
+.plant-card b{display:block;font-size:15px}
+.plant-card .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.plant-card .nums{font-size:12px;margin-top:6px;color:var(--ink);font-variant-numeric:tabular-nums}
+.rulesbox{margin-bottom:14px;border:1px solid var(--line);border-radius:10px;background:#f9fbfd}
+.rulesbox summary{padding:9px 13px;font-weight:700;font-size:13px;cursor:pointer;color:#1d4258}
+.rulesgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;padding:0 13px 13px;font-size:12px;color:#334e61}
+.ruleitem{background:#fff;border:1px solid #e1e9ef;border-radius:8px;padding:9px 11px}
+.ruleitem b{display:block;color:var(--navy);margin-bottom:3px;font-size:12px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;padding:0 13px 13px;font-size:12px}
+.flow span{background:#eaf2f7;border:1px solid #d1e0ea;padding:4px 8px;border-radius:6px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
+.filter{display:flex;flex-direction:column;gap:4px;min-width:140px}
+.filter.grow{flex:1;min-width:185px}
+.filter label,.filter-title{font-size:12px;color:var(--muted);font-weight:600}
+.filter select,.filter input[type=text],.filter input[type=number],.filter input:not([type]){border:1px solid #c6d7e2;border-radius:7px;padding:7px 9px;background:white;color:var(--ink);font-size:13px}
+.filter input[type=number]{width:118px;font-variant-numeric:tabular-nums}
+.toggles-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:0 0 13px;font-size:13px}
+.chk{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+.chk input{accent-color:var(--accent);width:15px;height:15px}
+.kpi-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfdfe}
+.kpi span{display:block;font-size:11px;color:var(--muted)}
+.kpi strong{font-size:20px;font-variant-numeric:tabular-nums;display:block;margin-top:2px}
+.kpi small{font-size:11px;color:var(--muted)}
+.kpi.k-ok{background:var(--ok-bg);border-color:var(--ok-bd)}.kpi.k-ok strong{color:var(--ok)}
+.kpi.k-warn{background:var(--warn-bg);border-color:var(--warn-bd)}.kpi.k-warn strong{color:var(--warn)}
+.kpi.k-err{background:var(--err-bg);border-color:var(--err-bd)}.kpi.k-err strong{color:var(--err)}
+.kpi.k-pend{background:var(--pend-bg);border-color:var(--pend-bd)}.kpi.k-pend strong{color:var(--pend)}
+.subtabs-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 10px}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap}
+.subtabs button{border:1px solid #c6d7e2;background:#f5f9fc;padding:7px 13px;border-radius:7px;font-weight:700;font-size:13px}
+.subtabs button.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.badge{display:inline-block;padding:2px 7px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap;border:1px solid transparent}
+.b-ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-bd)}
+.b-warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-bd)}
+.b-err{background:var(--err-bg);color:var(--err);border-color:var(--err-bd)}
+.b-pend{background:var(--pend-bg);color:var(--pend);border-color:var(--pend-bd)}
+.b-info{background:#e7f3fa;color:#0f5c87;border-color:#b8d9ec}
+.b-rank{background:#edf2f7;color:#355166;font-size:10px;padding:1px 5px;border-radius:4px;font-weight:700}
+.badges{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th{background:#edf3f6;text-align:left;padding:0;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2;white-space:nowrap}
+th button{background:none;border:0;padding:10px 9px;width:100%;text-align:left;font-weight:750;font-size:12.5px;white-space:nowrap}
+th.static-th{padding:10px 9px;font-weight:750;font-size:12.5px}
+th.num button,td.num{text-align:right;font-variant-numeric:tabular-nums}
+td{padding:8px 9px;border-top:1px solid #e6edf3;vertical-align:middle}
+tbody tr.data-row:nth-child(even){background:#f9fbfd}
+tbody tr.data-row:hover{background:#eff8f8}
+.nowrap{white-space:nowrap}
+.pair-cell{line-height:1.4;min-width:190px}
+.pair-cell small{color:var(--muted);font-size:11px;display:block}
+.muted{color:var(--muted)}
+.neg{color:var(--err);font-weight:700}
+.zero{color:var(--warn);font-weight:700}
+.detail-tr td{background:#f3f8fb!important;padding:12px 14px;border-top:1px solid #cbdde8;border-bottom:2px solid #9ab9cc}
+.detail-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.dbox{background:#fff;border:1px solid #d5e2ea;border-radius:9px;padding:11px 13px;overflow:auto}
+.dbox h4{margin:0 0 8px;font-size:13px;color:var(--navy)}
+.dbox table{font-size:12px}
+.dbox th{position:static;padding:6px 8px;font-size:11.5px;background:#f0f5f8}
+.dbox td{padding:6px 8px}
+.pagebar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px;font-size:12px;flex-wrap:wrap}
+.statnote{font-size:12px;color:var(--muted);margin:6px 0 0}
+
+/* Original Org Chart Tab */
+.section-label{font-size:15px;margin:0 0 10px}
+.regions{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:18px}
+.region{background:white;border:1px solid var(--line);border-radius:10px;text-align:left;padding:12px;min-width:0}
+.region:hover,.region.active{border-color:var(--accent);background:#e9f7f7}
+.region b{display:block;font-size:15px;white-space:nowrap}
+.region span{font-size:13px;color:var(--muted)}
+.meter{height:4px;background:#eaf0f4;border-radius:4px;margin-top:8px;overflow:hidden}
+.meter i{height:100%;display:block;background:#15949e;border-radius:4px}
+.work{display:grid;grid-template-columns:270px minmax(0,1fr);border:1px solid var(--line);background:white;border-radius:14px;overflow:hidden;min-height:600px}
+.sidebar{border-right:1px solid var(--line);padding:15px 12px;background:#fff;max-height:760px;overflow:auto}
+.sidebar h2{font-size:16px;margin:0 0 10px 5px}
+.district{margin-bottom:11px}
+.district-head{display:flex;justify-content:space-between;align-items:center;background:#f2f6fa;border:0;width:100%;border-radius:7px;padding:9px;font-weight:700;text-align:left}
+.office{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:3px;width:100%;padding:7px 9px 7px 15px;border:1px solid transparent;border-radius:7px;background:white;text-align:left}
+.office span:last-child{font-size:12px;color:var(--muted);flex-shrink:0}
+.office:hover,.office.active{background:#e8f6f6;border-color:#b5dddd;color:#08747b}
+.chartarea{min-width:0;display:flex;flex-direction:column}
+.charthead{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.crumb{font-size:12px;color:var(--muted);margin-bottom:3px}
+.charthead h2{font-size:21px;margin:0}
+.charthead p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.canvas{min-height:460px;max-height:660px;overflow:auto;padding:22px;background-color:#f8fbfd;background-image:radial-gradient(#d4e1e9 .75px,transparent .75px);background-size:18px 18px;flex:1}
+.tree{width:max-content;min-width:100%;transform-origin:top left}
+.tree ul{list-style:none;padding:0;margin:0}
+.tree>ul{display:flex;flex-direction:column;gap:10px}
+.node{display:flex;align-items:center;position:relative;gap:35px;padding:4px 0}
+.node>ul{position:relative;padding-left:22px}
+.node>ul:before{content:"";position:absolute;top:50%;left:-35px;width:36px;border-top:1px solid #a9bfc9}
+.node>ul>.node:before{content:"";position:absolute;left:-22px;width:22px;top:50%;border-top:1px solid #a9bfc9}
+.node>ul>.node:after{content:"";position:absolute;left:-22px;top:0;height:100%;border-left:1px solid #a9bfc9}
+.node>ul>.node:first-child:after{top:50%;height:50%}
+.node>ul>.node:last-child:after{height:50%}
+.node>ul>.node:only-child:after{display:none}
+.person{position:relative;width:220px;flex-shrink:0;border:1px solid #d5e1e8;border-left:4px solid #8b9dac;padding:10px 11px;background:white;border-radius:9px;box-shadow:0 3px 7px #243b4d09;display:flex;gap:8px;align-items:center}
+.person.manager{border-left-color:var(--accent)}
+.person.cand{border-left-color:#2a7ec4}
+.person.selected{border-color:#009aa1;box-shadow:0 0 0 3px #a9e6e5}
+.person-info{cursor:pointer;flex:1;min-width:0}
+.name{font-size:15px;font-weight:750;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.rank{font-size:10px;background:#e9eff4;color:#3b596e;font-weight:700;padding:1px 5px;border-radius:4px}
+.person.manager .rank{background:#def2f2;color:#08757d}
+.id{font-size:11px;color:var(--muted);margin-top:2px}
+.count{font-size:11px;color:var(--muted);margin-top:3px}
+.fyc-mini{font-size:10.5px;color:#1b4f68;margin-top:3px;font-variant-numeric:tabular-nums;background:#f2f7fb;padding:2px 5px;border-radius:4px}
+.fyc-mini.miss{color:var(--warn);background:var(--warn-bg)}
+.toggle{width:27px;height:27px;border:1px solid #cde1e2;background:#eef9f9;border-radius:50%;color:#08757d;font-weight:800;flex-shrink:0}
+.more{margin:6px 0;padding:7px 12px;background:white;border:1px dashed #a8bdc8;border-radius:6px;color:#486579}
+.hint{padding:11px 18px;background:white;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+.detail{background:#edf8f8;border-bottom:1px solid #cce7e7;padding:10px 18px;display:none;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+.detail.show{display:flex}
+.detail b{font-size:15px}
+.detail span{color:#31505e}
+.detail .d-actions{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.empty{padding:16px;color:var(--muted)}
+.ranks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.rankcheck{display:flex;align-items:center;gap:5px;padding:5px 9px;background:#f2f6fa;border:1px solid #dce5ec;border-radius:6px;cursor:pointer;font-size:13px}
+.rankcheck:has(input:checked){background:#def2f2;border-color:#86c9cb;color:#09666d}
+.rankcheck input{accent-color:var(--accent)}
+.reportbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0 10px}
+footer{font-size:12px;color:#6c7f90;margin:16px 2px 0}
+@media(max-width:1100px){.kpi-strip{grid-template-columns:repeat(3,1fr)}.regions{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:780px){.plant-cards{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.kpi-strip{grid-template-columns:repeat(2,1fr)}.regions{grid-template-columns:repeat(2,1fr)}.work{display:block}.sidebar{max-height:260px;border-right:0;border-bottom:1px solid var(--line)}.head-tools{width:100%;justify-content:stretch}.import-btn{width:100%}}
+</style></head><body>
+<header>
+  <div>
+    <h1>業務組織圖｜2027 台積電駐廠遴選</h1>
+    <p>2027 駐廠人員組隊篩選 · 區域 / 區部 / 通訊處組織樹 · 人員統計</p>
+  </div>
+  <div class="head-tools">
+    <div class="search">
+      <input id="search" placeholder="搜尋姓名、業務員代碼或通訊處（跳轉組織圖）" autocomplete="off" aria-label="搜尋人員">
+      <div class="results" id="results"></div>
+    </div>
+    <button class="import-btn hidden" id="cloudSyncBtn" type="button" style="background:#0c6e58;border-color:#5ec9ac" title="透過後端代理重新從 Google Drive 下載最新 Excel（需部署於 Cloudflare Pages / Netlify Functions 或 Apps Script）">重新同步雲端 Excel</button>
+    <button class="import-btn" id="importXlsxBtn" type="button" title="直接於瀏覽器記憶體內解析原始 組織圖.xlsx，不需上傳檔案">匯入本機 Excel (.xlsx)</button>
+    <input type="file" id="xlsxFile" accept=".xlsx" hidden>
+  </div>
+</header>
+<main>
+  <div class="stats" id="stats"></div>
+  <div class="syncstatus" id="syncstatus">尚未載入資料</div>
+  <div class="viewtabs">
+    <button id="selView" class="active" type="button">2027 台積電駐廠遴選</button>
+    <button id="orgView" type="button">組織圖</button>
+    <button id="statsView" type="button">人員統計</button>
+  </div>
+
+  <!-- TAB 1: 2027 TSMC SELECTION -->
+  <section class="panel" id="selPanel">
+    <h2>2027 年台積電駐廠人員遴選篩選</h2>
+    <div class="banner" id="selBanner"></div>
+    <div class="plant-cards" id="plantCards"></div>
+
+    <details class="rulesbox">
+      <summary>▸ 查看遴選條件與 7 步驟流程（依「2027年台積電駐廠人員遴選.pptx」）</summary>
+      <div class="rulesgrid">
+        <div class="ruleitem"><b>遴選目的</b>選出最有潛力、能創造最高台積電駐廠 FYC 的業務員，擔任駐廠經營人員。</div>
+        <div class="ruleitem"><b>組隊權責與人數</b>由區經理（UM、SUM）自行組隊報名，<strong>2 人一組</strong>，每區限報名 <strong>1 組</strong>。</div>
+        <div class="ruleitem"><b>候選職級與指導者</b>限 <strong>AS、SAS</strong>，且兩人須<strong>同通訊處</strong>，由處經理擔任職域經營指導者。</div>
+        <div class="ruleitem"><b>開放廠區</b><strong>F15A（中科）</strong>：中嘉區域中心｜<strong>世界先進 1、2 廠（竹科）</strong>：桃竹區域中心。</div>
+        <div class="ruleitem"><b>績效門檻</b>兩人合計 FYC：<strong>2025 年 ≥ 300,000（30C）</strong>、<strong>2026 年 ≥ 500,000（50C）</strong>。2027 年績效不列入評選。</div>
+        <div class="ruleitem"><b>2026 年檢討改善</b>去年由處經理提名未嚴訂門檻（部分人選不合適）；今年改由區經理組隊並明訂過往業績門檻。</div>
+      </div>
+      <div class="flow">
+        <span>1. 職域科公布報名條件與環境</span>
+        <span>2. 區經理自行組隊（每區限 1 組）</span>
+        <span>3. 職域科彙整報名資料</span>
+        <span>4. 地區初審書面遴選（每廠 5 組）</span>
+        <span>5. 職域科安排面談會議</span>
+        <span>6. 總部與地區長官面談（每廠 1 組）</span>
+        <span>7. 職域科公告遴選結果</span>
+      </div>
+    </details>
+
+    <div class="filters">
+      <div class="filter"><label for="selDistrict">區部</label><select id="selDistrict"></select></div>
+      <div class="filter"><label for="selOffice">通訊處</label><select id="selOffice"></select></div>
+      <div class="filter"><label for="selStatus">區狀態篩選</label>
+        <select id="selStatus">
+          <option value="all">全部狀態</option>
+          <option value="qualified">已確認可組隊（達標）</option>
+          <option value="pending">資料待同步（缺 FYC）</option>
+          <option value="not_qualified">未達標（FYC 已完整）</option>
+          <option value="insufficient">AS・SAS 不足 2 人</option>
+        </select>
+      </div>
+      <div class="filter"><label for="selWarn">穩定度 / ≤0 處理</label>
+        <select id="selWarn">
+          <option value="none">不排除（僅標示警示）</option>
+          <option value="gt0">排除任一人單年 ≤ 0</option>
+          <option value="gte0">排除任一人單年 &lt; 0（負值）</option>
+          <option value="gte100k">排除任一人單年 &lt; 10 萬</option>
+          <option value="share85">排除單人佔比 ≥ 85%</option>
+        </select>
+      </div>
+      <div class="filter"><label for="thr25">2025 門檻（元）</label><input type="number" id="thr25" step="10000" min="0" value="300000"></div>
+      <div class="filter"><label for="thr26">2026 門檻（元）</label><input type="number" id="thr26" step="10000" min="0" value="500000"></div>
+      <div class="filter" style="min-width:auto"><button class="btn" id="resetThr" type="button">重設 30C/50C</button></div>
+      <div class="filter grow"><label for="selQuery">關鍵字（區經理 / 處經理 / 候選人 / 代碼）</label><input id="selQuery" placeholder="輸入姓名、代碼或通訊處"></div>
+    </div>
+
+    <div class="toggles-row">
+      <label class="chk"><input type="checkbox" id="incExtraMgr">額外檢視 SSU / UMC（參考用，非簡報明訂）</label>
+      <label class="chk"><input type="checkbox" id="show2024">清單顯示 2024 參考 FYC</label>
+      <label class="chk hidden" id="candAssignWrap">候選名單篩選：
+        <select id="candAssign" style="padding:4px 8px;border:1px solid #c6d7e2;border-radius:6px;background:#fff;font-size:12.5px">
+          <option value="all">全部 AS / SAS</option>
+          <option value="under">歸屬所選區經理轄下</option>
+          <option value="orphan">未歸屬 UM / SUM（直屬處級或其他）</option>
+          <option value="loaded">僅 FYC 已載入</option>
+          <option value="missing">僅 FYC 待同步</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="kpi-strip" id="selKpis"></div>
+
+    <div class="subtabs-bar">
+      <div class="subtabs">
+        <button id="subMgr" class="active" type="button">依區總覽（每區最佳組合）</button>
+        <button id="subPair" type="button">全部合格組合明細</button>
+        <button id="subCand" type="button">候選個人清單（AS / SAS）</button>
+      </div>
+      <div class="controls">
+        <span id="selCountLabel" class="muted" style="font-size:12.5px"></span>
+        <button class="primary" id="exportSelXlsx" type="button">匯出遴選 Excel (.xlsx)</button>
+      </div>
+    </div>
+
+    <div class="tablewrap" id="selTableWrap">
+      <table><thead id="selHead"></thead><tbody id="selBody"></tbody></table>
+    </div>
+    <div class="pagebar">
+      <span id="selFootnote" class="muted"></span>
+      <div class="controls">
+        <button id="selPrev" class="btn" type="button">上一頁</button>
+        <span id="selPageInfo"></span>
+        <button id="selNext" class="btn" type="button">下一頁</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: ORG CHART (Original + FYC enhanced) -->
+  <div id="orgPanel" class="hidden">
+    <h2 class="section-label">選擇區域</h2>
+    <div class="regions" id="regions"></div>
+    <div class="work">
+      <aside class="sidebar"><h2 id="regionTitle"></h2><div id="offices"></div></aside>
+      <section class="chartarea">
+        <div class="charthead">
+          <div><div id="crumb" class="crumb"></div><h2 id="title"></h2><p id="subtitle"></p></div>
+          <div class="controls">
+            <button class="btn" id="reset" type="button">回到通訊處</button>
+            <button class="btn" id="collapse" type="button">收合</button>
+            <button class="btn" id="minus" type="button">−</button>
+            <button class="btn" id="zoom" type="button">100%</button>
+            <button class="btn" id="plus" type="button">＋</button>
+          </div>
+        </div>
+        <div class="detail" id="detail"></div>
+        <div class="canvas" id="canvas"><div class="tree" id="tree"></div></div>
+        <div class="hint">點選 ＋ 展開直屬下屬；點選人員卡片查看主管與 FYC 業績。可水平及垂直捲動。</div>
+      </section>
+    </div>
+  </div>
+
+  <!-- TAB 3: PEOPLE STATS (Original + FYC enhanced) -->
+  <section class="panel hidden" id="reportPanel">
+    <h2>人員統計</h2>
+    <div class="filters">
+      <div class="filter"><label for="scope">統計維度</label>
+        <select id="scope">
+          <option value="company">全公司</option>
+          <option value="region">區域中心</option>
+          <option value="district">區部</option>
+          <option value="office">通訊處</option>
+        </select>
+      </div>
+      <div class="filter hidden" id="regionFilter"><label for="reportRegion">區域中心</label><select id="reportRegion"></select></div>
+      <div class="filter hidden" id="districtFilter"><label for="reportDistrict">區部</label><select id="reportDistrict"></select></div>
+      <div class="filter hidden" id="officeFilter"><label for="reportOffice">通訊處</label><select id="reportOffice"></select></div>
+      <div class="filter grow"><label for="reportQuery">搜尋姓名或代碼</label><input id="reportQuery" placeholder="輸入關鍵字"></div>
+    </div>
+    <div class="reportbar"><div class="filter-title">職級（可複選）</div><div class="controls"><button class="btn" id="rankAll" type="button">全選</button><button class="btn" id="rankNone" type="button">清除</button></div></div>
+    <div class="ranks" id="rankFilters"></div>
+    <p class="statnote">直屬人數＝直接向該人員回報的人數；下層人數＝所有直接及間接下屬總數，均不含本人。職級篩選不會改變人數計算。FYC 若顯示「待同步」代表離線快照尚未載入該員業績。</p>
+    <div class="reportbar"><div><strong id="reportCount">0 人</strong><span id="reportScope" class="muted" style="margin-left:8px"></span></div><button class="primary" id="exportXlsx" type="button">匯出 Excel (.xlsx)</button></div>
+    <div class="tablewrap"><table><thead id="reportHead"></thead><tbody id="reportRows"></tbody></table></div>
+    <div class="pagebar"><span class="muted">業務員代碼於匯出 Excel 時保留為文字格式，避免移除前導零。</span><div class="controls"><button id="prevPage" class="btn" type="button">上一頁</button><span id="pageInfo"></span><button id="nextPage" class="btn" type="button">下一頁</button></div></div>
+  </section>
+
+  <footer>資料來源：組織圖.xlsx（組織架構與歷年 FYC）｜遴選規則：2027年台積電駐廠人員遴選.pptx｜姓名保留原始遮罩格式，未載入業績欄位一律標註「待同步」不誤作 0。</footer>
+</main>
+
+<script id="data" type="application/json">[]</script>
+<script id="fyc" type="application/json">{"years":[],"rows":{},"mode":"empty"}</script>
+<script>
+const PLANTS = [
+  {key:'中嘉區域', label:'F15A（中科）', short:'F15A'},
+  {key:'桃竹區域', label:'世界先進 1、2 廠（竹科）', short:'世界先進1、2廠'},
+];
+const PLANT_MAP = Object.fromEntries(PLANTS.map(p => [p.key, p]));
+const OPEN_REGIONS = PLANTS.map(p => p.key);
+const regionOrder = ['北一區域','北二區域','桃竹區域','中嘉區域','台南區域','高屏區域'];
+
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==='number'&&Number.isFinite(n)?Math.round(n).toLocaleString('zh-TW'):String(n??'');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const xmlEsc=v=>String(v??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const colLetter=idx=>{let s='',n=idx+1;while(n>0){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26);}return s;};
+
+let raw = JSON.parse($('data').textContent);
+let fycState = JSON.parse($('fyc').textContent);
+let yearIdx = {};
+let people = new Map(), group = new Map(), officeMentors = new Map(), memo = new Map();
+let districts = [], offices = [];
+
+function getFycVal(id, yr){
+  const i = yearIdx[String(yr)];
+  if(i === undefined) return null;
+  const arr = fycState.rows[id];
+  if(!arr) return null;
+  const v = arr[i];
+  return (typeof v === 'number' && Number.isFinite(v)) ? v : null;
+}
+function hasBothFyc(id){
+  return getFycVal(id, 2025) !== null && getFycVal(id, 2026) !== null;
+}
+function fmtFycCell(v){
+  if(v === null || v === undefined) return '<span class="badge b-pend">待同步</span>';
+  if(v < 0) return '<span class="neg">'+fmt(v)+'</span>';
+  if(v === 0) return '<span class="zero">0</span>';
+  return fmt(v);
+}
+
+function buildGraph(){
+  people = new Map(); group = new Map(); officeMentors = new Map(); memo = new Map();
+  yearIdx = {};
+  (fycState.years || []).forEach((y, i) => { yearIdx[String(y)] = i; });
+  for(const [id,rank,name,r,d,o,boss] of raw){
+    const p = {id,rank,name,r,d,o,boss,children:[]};
+    people.set(id, p);
+    if(!group.has(r)) group.set(r, new Map());
+    const ds = group.get(r);
+    if(!ds.has(d)) ds.set(d, new Map());
+    const os = ds.get(d);
+    if(!os.has(o)) os.set(o, []);
+    os.get(o).push(p);
+  }
+  for(const r of group.keys()) if(!regionOrder.includes(r)) regionOrder.push(r);
+  for(const p of people.values()){
+    if(people.has(p.boss) && p.boss !== p.id) people.get(p.boss).children.push(p);
+  }
+  districts = [...group.values()].flatMap(d => [...d.values()]);
+  offices = districts.flatMap(o => [...o.values()]);
+  for(const p of people.values()) total(p);
+  for(const p of people.values()) p.children.sort((a,b) => total(b)-total(a) || a.id.localeCompare(b.id));
+  // Identify office mentor(s) = top-level person(s) in each office
+  for(const [r, ds] of group){
+    for(const [d, os] of ds){
+      for(const [o, arr] of os){
+        const roots = arr.filter(p => !people.has(p.boss) || people.get(p.boss).o !== o);
+        roots.sort((a,b) => total(b) - total(a));
+        officeMentors.set(r+'|'+o, roots);
+      }
+    }
+  }
+}
+function total(p, seen=new Set()){
+  if(memo.has(p.id)) return memo.get(p.id);
+  if(seen.has(p.id)) return 0;
+  seen.add(p.id);
+  let n = 0;
+  for(const c of p.children) n += 1 + total(c, seen);
+  seen.delete(p.id);
+  memo.set(p.id, n);
+  return n;
+}
+function getDescendants(p){
+  const out = [], seen = new Set([p.id]);
+  const stk = p.children.map(c => ({node:c, direct:true}));
+  while(stk.length){
+    const {node, direct} = stk.pop();
+    if(seen.has(node.id)) continue;
+    seen.add(node.id);
+    out.push({node, direct});
+    for(const ch of node.children) stk.push({node:ch, direct:false});
+  }
+  return out;
+}
+function getMentorText(r, o){
+  const ms = officeMentors.get(r+'|'+o) || [];
+  if(!ms.length) return '未辨識';
+  return ms.map(m => m.name+' ('+m.rank+')').join('、');
+}
+function getLoadedFycCount(){
+  let n = 0;
+  for(const id of people.keys()) if(hasBothFyc(id)) n++;
+  return n;
+}
+function updateHeaderAndStatus(){
+  const openUMSUM = [...people.values()].filter(p => OPEN_REGIONS.includes(p.r) && (p.rank==='UM'||p.rank==='SUM')).length;
+  const loaded = getLoadedFycCount();
+  const totalN = people.size;
+  const missing = totalN - loaded;
+  $('stats').innerHTML = [
+    [fmt(totalN), '業務人員總數', `${group.size} 區域 / ${districts.length} 區部 / ${offices.length} 通訊處`, ''],
+    [fmt(openUMSUM), '開放區經理（UM+SUM）', '中嘉 F15A ＋ 桃竹 世界先進 1、2 廠', ''],
+    [fmt(loaded)+' / '+fmt(totalN), '2025 & 2026 FYC 已載入', missing===0 ? '全公司業績完整' : `尚缺 ${fmt(missing)} 筆（標示待同步）`, missing===0 ? 'good' : 'amber'],
+    [fycState.years?.length ? `${fycState.years[fycState.years.length-1]}–${fycState.years[0]}` : '無', '可用業績年份範圍', '遴選固定採計 2025、2026（不含 2027）', ''],
+  ].map(([val, lbl, sub, cls]) => `<div class="stat ${cls}"><span>${esc(lbl)}</span><strong>${esc(val)}</strong><small>${esc(sub)}</small></div>`).join('');
+
+  const st = $('syncstatus');
+  st.classList.remove('complete','partial','err');
+  if(totalN === 0){
+    st.textContent = isGasEnv() ? '正在從 Google Drive 讀取最新 組織圖.xlsx，請稍候…' : '尚未載入資料，請點擊右上角「匯入本機 Excel (.xlsx)」或「重新同步雲端 Excel」。';
+  } else if(missing === 0){
+    st.classList.add('complete');
+    const src = fycState.mode==='gdrive' ? (fycState.sourceLabel||'Google Drive 即時同步') : (fycState.mode==='local' ? '本機匯入 Excel' : '內嵌資料');
+    st.textContent = `${src}｜${fycState.loadedAt||''}｜組織 ${fmt(totalN)} 筆、FYC ${fmt(loaded)} 筆全數完整載入（${fycState.years?.[fycState.years.length-1]||''}–${fycState.years?.[0]||''} 年）`;
+  } else {
+    st.classList.add('partial');
+    const src = fycState.mode==='gdrive' ? 'Google Drive 同步（部分缺值）' : (fycState.mode==='local' ? '本機匯入（部分缺值）' : '離線截斷快照');
+    st.textContent = `${src}｜組織 ${fmt(totalN)} 筆完整｜2025 & 2026 FYC 已載入 ${fmt(loaded)} 筆、缺 ${fmt(missing)} 筆待同步。請用「開啟最新版.cmd」或按右上角「匯入本機 Excel (.xlsx)」補齊全數業績。`;
+  }
+}
+
+/* ==================== TAB 1: SELECTION ==================== */
+let selState = {
+  plant: 'all', // 'all' | '中嘉區域' | '桃竹區域'
+  district: 'all',
+  office: 'all',
+  status: 'all',
+  warnRule: 'none',
+  thr25: 300000,
+  thr26: 500000,
+  query: '',
+  incExtra: false,
+  show2024: false,
+  subView: 'mgr', // 'mgr' | 'pair' | 'cand'
+  candAssign: 'all',
+  sortMgr: {col:'rankDefault', dir:1},
+  sortPair: {col:'sumBoth', dir:-1},
+  sortCand: {col:'fyc26', dir:-1},
+  page: 1,
+  pageSize: 50,
+  expanded: new Set(),
+};
+
+let selComputed = null; // cached result for rendering + export
+
+function pairWarnings(a, b){
+  const tags = [];
+  const hasNeg = (a.f25 < 0 || a.f26 < 0 || b.f25 < 0 || b.f26 < 0);
+  const hasZero = (a.f25 === 0 || a.f26 === 0 || b.f25 === 0 || b.f26 === 0);
+  if(hasNeg) tags.push({k:'neg', text:'含負值扣佣', cls:'b-err'});
+  else if(hasZero) tags.push({k:'zero', text:'含單年為 0', cls:'b-warn'});
+  const s25 = a.f25 + b.f25, s26 = a.f26 + b.f26;
+  const maxShare25 = s25 > 0 ? Math.max(Math.max(a.f25,0), Math.max(b.f25,0)) / s25 : 1;
+  const maxShare26 = s26 > 0 ? Math.max(Math.max(a.f26,0), Math.max(b.f26,0)) / s26 : 1;
+  const maxShare = Math.max(maxShare25, maxShare26);
+  if(maxShare >= 0.85) tags.push({k:'share', text:'單人佔比 ≥85%', cls:'b-warn'});
+  return {tags, hasNeg, hasZero, hasNonPos:(hasNeg||hasZero), maxShare, maxShare25, maxShare26};
+}
+
+function passWarnRule(pair, rule){
+  if(rule === 'none') return true;
+  if(rule === 'gt0') return !pair.warn.hasNonPos;
+  if(rule === 'gte0') return !pair.warn.hasNeg;
+  if(rule === 'gte100k') return pair.a.f25>=100000 && pair.a.f26>=100000 && pair.b.f25>=100000 && pair.b.f26>=100000;
+  if(rule === 'share85') return pair.warn.maxShare < 0.85;
+  return true;
+}
+
+function evalManager(m, thr25, thr26, warnRule){
+  const desc = getDescendants(m);
+  const cands = [];
+  for(const {node, direct} of desc){
+    if(node.rank === 'AS' || node.rank === 'SAS'){
+      const f25 = getFycVal(node.id, 2025);
+      const f26 = getFycVal(node.id, 2026);
+      const f24 = getFycVal(node.id, 2024);
+      const loaded = (f25 !== null && f26 !== null);
+      cands.push({p:node, direct, f25, f26, f24, loaded});
+    }
+  }
+  cands.sort((a,b) => {
+    if(a.loaded !== b.loaded) return a.loaded ? -1 : 1;
+    return ((b.f25||0)+(b.f26||0)) - ((a.f25||0)+(a.f26||0));
+  });
+  const loadedCands = cands.filter(c => c.loaded);
+  const missingCount = cands.length - loadedCands.length;
+
+  // Group loaded candidates by office (same-office rule)
+  const byOff = new Map();
+  for(const c of loadedCands){
+    if(!byOff.has(c.p.o)) byOff.set(c.p.o, []);
+    byOff.get(c.p.o).push(c);
+  }
+  const rawQualPairs = [];
+  const allLoadedPairs = [];
+  for(const list of byOff.values()){
+    for(let i=0; i<list.length; i++){
+      for(let j=i+1; j<list.length; j++){
+        const a = list[i], b = list[j];
+        const s25 = a.f25 + b.f25, s26 = a.f26 + b.f26;
+        const warn = pairWarnings(a, b);
+        const pair = {
+          mgr:m, office:a.p.o, mentor:getMentorText(m.r, a.p.o),
+          a, b, s25, s26, sumBoth: s25+s26, warn,
+          gap25: Math.max(0, thr25 - s25),
+          gap26: Math.max(0, thr26 - s26),
+        };
+        allLoadedPairs.push(pair);
+        if(s25 >= thr25 && s26 >= thr26) rawQualPairs.push(pair);
+      }
+    }
+  }
+  const qualPairs = rawQualPairs.filter(pr => passWarnRule(pr, warnRule));
+  qualPairs.sort((x,y) => y.sumBoth - x.sumBoth || y.s26 - x.s26);
+  rawQualPairs.sort((x,y) => y.sumBoth - x.sumBoth || y.s26 - x.s26);
+  allLoadedPairs.sort((x,y) => (x.gap25+x.gap26) - (y.gap25+y.gap26) || y.sumBoth - x.sumBoth);
+
+  // Check if any same-office pair of total candidates >= 2 exists
+  const offTot = new Map();
+  for(const c of cands) offTot.set(c.p.o, (offTot.get(c.p.o)||0)+1);
+  const hasPossiblePair = [...offTot.values()].some(v => v >= 2);
+
+  let status;
+  if(!hasPossiblePair) status = 'insufficient';
+  else if(qualPairs.length > 0) status = 'qualified';
+  else if(missingCount > 0) status = 'pending';
+  else status = 'not_qualified';
+
+  const best = qualPairs[0] || null;
+  const closest = (!best && allLoadedPairs.length) ? allLoadedPairs[0] : null;
+  const excludedByRule = rawQualPairs.length - qualPairs.length;
+
+  return {
+    mgr: m,
+    plant: PLANT_MAP[m.r]?.short || m.r,
+    mentor: getMentorText(m.r, m.o),
+    cands, loadedCount: loadedCands.length, missingCount,
+    qualPairs, rawQualCount: rawQualPairs.length, excludedByRule,
+    best, closest, status,
+    hasWarnInBest: best ? best.warn.tags.length > 0 : false,
+    hasNonPosInBest: best ? best.warn.hasNonPos : false,
+  };
+}
+
+function populateSelSelects(){
+  const regPool = selState.plant === 'all' ? OPEN_REGIONS : [selState.plant];
+  const distSet = new Set();
+  for(const r of regPool){
+    const ds = group.get(r);
+    if(ds) for(const d of ds.keys()) distSet.add(d);
+  }
+  const distList = [...distSet].sort((a,b) => a.localeCompare(b,'zh-Hant'));
+  if(selState.district !== 'all' && !distList.includes(selState.district)) selState.district = 'all';
+  $('selDistrict').innerHTML = '<option value="all">全部區部</option>' + distList.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+  $('selDistrict').value = selState.district;
+
+  const offSet = new Set();
+  for(const r of regPool){
+    const ds = group.get(r);
+    if(!ds) continue;
+    for(const [d, os] of ds){
+      if(selState.district !== 'all' && d !== selState.district) continue;
+      for(const o of os.keys()) offSet.add(o);
+    }
+  }
+  const offList = [...offSet].sort((a,b) => a.localeCompare(b,'zh-Hant'));
+  if(selState.office !== 'all' && !offList.includes(selState.office)) selState.office = 'all';
+  $('selOffice').innerHTML = '<option value="all">全部通訊處</option>' + offList.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+  $('selOffice').value = selState.office;
+}
+
+function computeSelection(){
+  const mgrRanks = selState.incExtra ? new Set(['UM','SUM','SSU','UMC']) : new Set(['UM','SUM']);
+  const thr25 = selState.thr25, thr26 = selState.thr26, warnRule = selState.warnRule;
+
+  // First evaluate all open-region managers (for plant cards!)
+  const plantStats = {};
+  for(const p of PLANTS){
+    const ms = [...people.values()].filter(x => x.r === p.key && mgrRanks.has(x.rank));
+    const evs = ms.map(m => evalManager(m, thr25, thr26, warnRule));
+    const asAll = [...people.values()].filter(x => x.r === p.key && (x.rank==='AS'||x.rank==='SAS'));
+    const asLoaded = asAll.filter(x => hasBothFyc(x.id)).length;
+    plantStats[p.key] = {
+      totalMgr: evs.length,
+      qual: evs.filter(e => e.status==='qualified').length,
+      qualWarn: evs.filter(e => e.status==='qualified' && e.hasNonPosInBest).length,
+      pend: evs.filter(e => e.status==='pending').length,
+      notQ: evs.filter(e => e.status==='not_qualified').length,
+      insuff: evs.filter(e => e.status==='insufficient').length,
+      pairs: evs.reduce((s,e) => s + e.qualPairs.length, 0),
+      asAll: asAll.length, asLoaded,
+      evs,
+    };
+  }
+
+  // Filter managers according to current controls
+  const regPool = selState.plant === 'all' ? OPEN_REGIONS : [selState.plant];
+  const q = selState.query.trim().toLowerCase();
+  let allScopeEvs = [];
+  for(const r of regPool) allScopeEvs.push(...plantStats[r].evs);
+
+  if(selState.district !== 'all') allScopeEvs = allScopeEvs.filter(e => e.mgr.d === selState.district);
+  if(selState.office !== 'all') allScopeEvs = allScopeEvs.filter(e => e.mgr.o === selState.office);
+
+  const mgrRows = allScopeEvs.filter(e => {
+    if(selState.status !== 'all' && e.status !== selState.status) return false;
+    if(!q) return true;
+    const hitMgr = [e.mgr.name, e.mgr.id, e.mgr.o, e.mgr.d, e.mentor, e.plant].some(v => String(v).toLowerCase().includes(q));
+    if(hitMgr) return true;
+    return e.cands.some(c => c.p.name.toLowerCase().includes(q) || c.p.id.toLowerCase().includes(q));
+  });
+
+  // All qualifying pairs across filtered managers
+  const pairRows = [];
+  for(const e of mgrRows){
+    for(const pr of e.qualPairs){
+      if(q){
+        const hitMgr = [e.mgr.name, e.mgr.id, e.mgr.o, e.mgr.d, e.mentor, e.plant].some(v => String(v).toLowerCase().includes(q));
+        const hitPair = [pr.a.p.name, pr.a.p.id, pr.b.p.name, pr.b.p.id].some(v => v.toLowerCase().includes(q));
+        if(!hitMgr && !hitPair) continue;
+      }
+      pairRows.push(pr);
+    }
+  }
+
+  // Candidate personal list (all AS/SAS in scope, mapped to manager if under selected mgrRanks)
+  const candToMgr = new Map();
+  for(const r of regPool){
+    for(const e of plantStats[r].evs){
+      for(const c of e.cands){
+        if(!candToMgr.has(c.p.id)) candToMgr.set(c.p.id, []);
+        candToMgr.get(c.p.id).push(e.mgr);
+      }
+    }
+  }
+  const candRows = [...people.values()].filter(p => {
+    if(!regPool.includes(p.r)) return false;
+    if(p.rank!=='AS' && p.rank!=='SAS') return false;
+    if(selState.district !== 'all' && p.d !== selState.district) return false;
+    if(selState.office !== 'all' && p.o !== selState.office) return false;
+    const mgrs = candToMgr.get(p.id) || [];
+    const loaded = hasBothFyc(p.id);
+    if(selState.candAssign === 'under' && !mgrs.length) return false;
+    if(selState.candAssign === 'orphan' && mgrs.length) return false;
+    if(selState.candAssign === 'loaded' && !loaded) return false;
+    if(selState.candAssign === 'missing' && loaded) return false;
+    if(q){
+      const boss = people.get(p.boss);
+      const hit = [p.name, p.id, p.o, p.d, p.r, boss?boss.name:'', ...mgrs.map(m=>m.name)].some(v => String(v).toLowerCase().includes(q));
+      if(!hit) return false;
+    }
+    return true;
+  }).map(p => ({
+    p, plant:PLANT_MAP[p.r]?.short||p.r,
+    mgrs: candToMgr.get(p.id)||[],
+    boss: people.get(p.boss),
+    f26: getFycVal(p.id, 2026),
+    f25: getFycVal(p.id, 2025),
+    f24: getFycVal(p.id, 2024),
+    loaded: hasBothFyc(p.id),
+  }));
+
+  selComputed = {plantStats, allScopeEvs, mgrRows, pairRows, candRows, mgrRanks};
+}
+
+function statusBadge(st){
+  if(st==='qualified') return '<span class="badge b-ok">✅ 可組隊</span>';
+  if(st==='pending') return '<span class="badge b-pend">⏳ 待同步</span>';
+  if(st==='not_qualified') return '<span class="badge b-err">❌ 未達標</span>';
+  return '<span class="badge b-info">不足 2 人</span>';
+}
+const statusRankOrder = {qualified:0, pending:1, not_qualified:2, insufficient:3};
+
+function renderPlantCards(){
+  const ps = selComputed.plantStats;
+  const tot = {
+    totalMgr: ps['中嘉區域'].totalMgr + ps['桃竹區域'].totalMgr,
+    qual: ps['中嘉區域'].qual + ps['桃竹區域'].qual,
+    pend: ps['中嘉區域'].pend + ps['桃竹區域'].pend,
+    pairs: ps['中嘉區域'].pairs + ps['桃竹區域'].pairs,
+    asAll: ps['中嘉區域'].asAll + ps['桃竹區域'].asAll,
+    asLoaded: ps['中嘉區域'].asLoaded + ps['桃竹區域'].asLoaded,
+  };
+  const cards = [
+    {key:'all', title:'全部開放廠區', sub:'中嘉區域 ＋ 桃竹區域', s:tot},
+    {key:'中嘉區域', title:'F15A（中科）', sub:'開放中嘉區域中心（台中一/二區、嘉義區）', s:ps['中嘉區域']},
+    {key:'桃竹區域', title:'世界先進 1、2 廠（竹科）', sub:'開放桃竹區域中心（桃園區、新竹區）', s:ps['桃竹區域']},
+  ];
+  $('plantCards').innerHTML = cards.map(c => `
+    <button type="button" class="plant-card ${selState.plant===c.key?'active':''}" data-plant="${esc(c.key)}">
+      <b>${esc(c.title)}</b>
+      <div class="sub">${esc(c.sub)}</div>
+      <div class="nums">
+        已確認可組隊 <strong>${fmt(c.s.qual)}</strong> / ${fmt(c.s.totalMgr)} 區 · 待同步 ${fmt(c.s.pend)} 區<br>
+        AS/SAS 已載入 ${fmt(c.s.asLoaded)} / ${fmt(c.s.asAll)} 人 · 合格 ${fmt(c.s.pairs)} 組
+      </div>
+    </button>
+  `).join('');
+  for(const b of $('plantCards').querySelectorAll('button')){
+    b.onclick = () => {
+      selState.plant = b.dataset.plant;
+      selState.district = 'all'; selState.office = 'all'; selState.page = 1;
+      populateSelSelects(); renderSelection();
+    };
+  }
+}
+
+function renderSelBanner(){
+  const b = $('selBanner');
+  const ps = selComputed.plantStats;
+  const regPool = selState.plant === 'all' ? OPEN_REGIONS : [selState.plant];
+  const asAll = regPool.reduce((s,r)=>s+ps[r].asAll,0);
+  const asLoaded = regPool.reduce((s,r)=>s+ps[r].asLoaded,0);
+  const miss = asAll - asLoaded;
+  const orphanTotal = regPool.reduce((s,r)=>{
+    const ms = new Set(ps[r].evs.flatMap(e=>e.cands.map(c=>c.p.id)));
+    return s + [...people.values()].filter(p=>p.r===r && (p.rank==='AS'||p.rank==='SAS') && !ms.has(p.id)).length;
+  }, 0);
+  if(people.size === 0){
+    b.className = 'banner';
+    b.innerHTML = '<strong>尚未載入資料：</strong>請等待 Google Drive 自動同步完成，或點擊右上角「<strong>匯入本機 Excel (.xlsx)</strong>」載入 <code>組織圖.xlsx</code>。';
+    return;
+  }
+  if(miss > 0){
+    b.className = 'banner';
+    b.innerHTML = `<strong>注意｜目前為部分 FYC 快照：</strong>篩選廠區之 AS/SAS 共 <strong>${fmt(asAll)}</strong> 人，已載入 2025 &amp; 2026 FYC <strong>${fmt(asLoaded)}</strong> 人，尚缺 <strong>${fmt(miss)}</strong> 人標記「待同步」（<strong>絕不當作 0</strong>）。執行 <code>開啟最新版.cmd</code> 或按右上角「<strong>匯入本機 Excel (.xlsx)</strong>」可立即補齊全公司資料。另偵測到 <strong>${fmt(orphanTotal)}</strong> 位 AS/SAS 直屬處級／其他主管（未歸屬於 UM/SUM 轄下），可至「候選個人清單」查看。`;
+  } else {
+    b.className = 'banner ok';
+    b.innerHTML = `<strong>資料完整｜</strong>篩選廠區所有 <strong>${fmt(asAll)}</strong> 位 AS/SAS 均已載入 2025 &amp; 2026 FYC。另偵測到 <strong>${fmt(orphanTotal)}</strong> 位 AS/SAS 直屬處級／其他主管（未歸屬所選區經理職級轄下），可於「候選個人清單」核對。`;
+  }
+}
+
+function renderSelKpis(){
+  const evs = selComputed.allScopeEvs;
+  const qual = evs.filter(e=>e.status==='qualified');
+  const qualNonPos = qual.filter(e=>e.hasNonPosInBest).length;
+  const pend = evs.filter(e=>e.status==='pending').length;
+  const notQ = evs.filter(e=>e.status==='not_qualified').length;
+  const insuff = evs.filter(e=>e.status==='insufficient').length;
+  const totPairs = evs.reduce((s,e)=>s+e.qualPairs.length,0);
+  $('selKpis').innerHTML = [
+    ['開放區數', fmt(evs.length), selState.incExtra?'含 UM/SUM/SSU/UMC':'僅 UM/SUM', ''],
+    ['已確認可組隊', fmt(qual.length), qualNonPos?`最佳組含 ≤0 警示 ${qualNonPos} 區`:'最佳組均 > 0', 'k-ok'],
+    ['資料待同步', fmt(pend), '缺 FYC 且暫未達標', 'k-pend'],
+    ['未達標', fmt(notQ), 'FYC 已完整載入', 'k-err'],
+    ['AS/SAS 不足 2 人', fmt(insuff), '無法單區組隊', ''],
+    ['合格 2 人組合', fmt(totPairs), selState.warnRule==='none'?'含警示組合（僅標示）':'已套用排除條件', 'k-warn'],
+  ].map(([t,v,s,c]) => `<div class="kpi ${c}"><span>${esc(t)}</span><strong>${esc(v)}</strong><small>${esc(s)}</small></div>`).join('');
+}
+
+function renderMgrDetailHtml(e){
+  const yrsExtra = (fycState.years||[]).filter(y=>!['2026','2025','2024'].includes(y));
+  const candTrs = e.cands.map(c => {
+    const extras = yrsExtra.slice(0,3).map(y=>`${y}: ${getFycVal(c.p.id,y)===null?'—':fmt(getFycVal(c.p.id,y))}`).join('｜');
+    return `<tr>
+      <td class="nowrap">${esc(c.p.id)}</td>
+      <td class="nowrap"><b>${esc(c.p.name)}</b> <span class="b-rank">${esc(c.p.rank)}</span></td>
+      <td class="nowrap">${esc(c.p.o)}</td>
+      <td class="nowrap">${c.direct?'直屬':'間接'}</td>
+      <td class="nowrap">${c.loaded?'<span class="badge b-ok">已載入</span>':'<span class="badge b-pend">待同步</span>'}</td>
+      <td class="num">${fmtFycCell(c.f26)}</td>
+      <td class="num">${fmtFycCell(c.f25)}</td>
+      <td class="num">${fmtFycCell(c.f24)}</td>
+      <td class="muted" style="font-size:11px">${esc(extras)}</td>
+      <td><button class="btn btn-sm" data-jump="${esc(c.p.id)}" type="button">組織圖</button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="10" class="muted">轄下目前無 AS / SAS 人員</td></tr>';
+
+  let pairSection = '';
+  if(e.qualPairs.length){
+    const prTrs = e.qualPairs.slice(0, 30).map((pr, idx) => `<tr>
+      <td>${idx===0?'<span class="badge b-ok">最佳</span>':(idx+1)}</td>
+      <td class="nowrap"><b>${esc(pr.a.p.name)}</b> <span class="b-rank">${esc(pr.a.p.rank)}</span> <span class="muted">${esc(pr.a.p.id)}</span></td>
+      <td class="num">${fmtFycCell(pr.a.f25)}</td><td class="num">${fmtFycCell(pr.a.f26)}</td>
+      <td class="nowrap"><b>${esc(pr.b.p.name)}</b> <span class="b-rank">${esc(pr.b.p.rank)}</span> <span class="muted">${esc(pr.b.p.id)}</span></td>
+      <td class="num">${fmtFycCell(pr.b.f25)}</td><td class="num">${fmtFycCell(pr.b.f26)}</td>
+      <td class="num"><b>${fmt(pr.s25)}</b></td><td class="num"><b>${fmt(pr.s26)}</b></td><td class="num"><b>${fmt(pr.sumBoth)}</b></td>
+      <td class="num">${Math.min(100, Math.round(pr.warn.maxShare*100))}%${pr.warn.maxShare>1?'+':''}</td>
+      <td><div class="badges">${pr.warn.tags.map(t=>`<span class="badge ${t.cls}">${esc(t.text)}</span>`).join('')||'<span class="muted">—</span>'}</div></td>
+    </tr>`).join('');
+    const moreTxt = e.qualPairs.length>30 ? `<div class="muted" style="font-size:11.5px;margin-top:6px">僅顯示前 30 組，完整 ${fmt(e.qualPairs.length)} 組請切換「全部合格組合明細」或匯出 Excel。</div>` : '';
+    pairSection = `<div class="dbox"><h4>合格 2 人組合明細（共 ${fmt(e.qualPairs.length)} 組${e.excludedByRule?`，另有 ${e.excludedByRule} 組被目前穩定度條件排除`:''}）</h4>
+      <table><thead><tr><th>序</th><th>隊員 A</th><th class="num">A 2025</th><th class="num">A 2026</th><th>隊員 B</th><th class="num">B 2025</th><th class="num">B 2026</th><th class="num">合計 2025</th><th class="num">合計 2026</th><th class="num">兩年合計</th><th class="num">最高單人佔比</th><th>警示</th></tr></thead><tbody>${prTrs}</tbody></table>${moreTxt}</div>`;
+  } else if(e.closest){
+    const cl = e.closest;
+    pairSection = `<div class="dbox"><h4>目前最接近門檻的已載入組合（參考）</h4>
+      <div style="font-size:12.5px">
+        <b>${esc(cl.a.p.name)}</b>（${esc(cl.a.p.rank)}｜2025: ${fmt(cl.a.f25)} / 2026: ${fmt(cl.a.f26)}） ＋
+        <b>${esc(cl.b.p.name)}</b>（${esc(cl.b.p.rank)}｜2025: ${fmt(cl.b.f25)} / 2026: ${fmt(cl.b.f26)}）<br>
+        合計：2025 = <b>${fmt(cl.s25)}</b>（${cl.gap25>0?`<span class="neg">差 ${fmt(cl.gap25)}</span>`:'<span style="color:var(--ok)">已達標</span>'}）、
+        2026 = <b>${fmt(cl.s26)}</b>（${cl.gap26>0?`<span class="neg">差 ${fmt(cl.gap26)}</span>`:'<span style="color:var(--ok)">已達標</span>'}）
+        ${e.excludedByRule?`<br><span class="badge b-warn">另有 ${e.excludedByRule} 組總額達標但遭目前穩定度篩選排除</span>`:''}
+        ${e.missingCount>0?`<br><span class="badge b-pend">尚有 ${e.missingCount} 位 AS/SAS 缺 FYC 待同步，完整資料後可能達標</span>`:''}
+      </div></div>`;
+  } else {
+    pairSection = `<div class="dbox"><h4>組合說明</h4><div class="muted" style="font-size:12.5px">${e.missingCount>0?`尚有 ${e.missingCount} 位 AS/SAS 業績待同步，目前無法完成配對判定。`:'轄下同通訊處且已載入 FYC 的 AS/SAS 不足 2 人，無法構成候選組合。'}</div></div>`;
+  }
+
+  return `<div class="detail-grid">
+    <div class="dbox"><h4>${esc(e.mgr.name)}（${esc(e.mgr.rank)}｜${esc(e.mgr.id)}）轄下 AS / SAS 共 ${fmt(e.cands.length)} 人（已載入 ${fmt(e.loadedCount)} / 待同步 ${fmt(e.missingCount)}）</h4>
+      <table><thead><tr><th>代碼</th><th>姓名 / 職級</th><th>通訊處</th><th>層級</th><th>FYC 狀態</th><th class="num">2026 年</th><th class="num">2025 年</th><th class="num">2024 年</th><th>其他年度參考</th><th>定位</th></tr></thead><tbody>${candTrs}</tbody></table>
+    </div>
+    ${pairSection}
+  </div>`;
+}
+
+function renderSelTable(){
+  const sv = selState.subView;
+  $('subMgr').classList.toggle('active', sv==='mgr');
+  $('subPair').classList.toggle('active', sv==='pair');
+  $('subCand').classList.toggle('active', sv==='cand');
+  $('candAssignWrap').classList.toggle('hidden', sv!=='cand');
+  const show24 = selState.show2024;
+
+  let rows = [], headers = [], renderRow = null, totalCols = 1;
+  if(sv === 'mgr'){
+    const s = selState.sortMgr;
+    rows = [...selComputed.mgrRows].sort((a,b) => {
+      let x, y;
+      switch(s.col){
+        case 'plant': x=a.plant; y=b.plant; break;
+        case 'd': x=a.mgr.d; y=b.mgr.d; break;
+        case 'o': x=a.mgr.o; y=b.mgr.o; break;
+        case 'mentor': x=a.mentor; y=b.mentor; break;
+        case 'mgr': x=a.mgr.name; y=b.mgr.name; break;
+        case 'loaded': x=a.loadedCount; y=b.loadedCount; break;
+        case 'status': x=statusRankOrder[a.status]; y=statusRankOrder[b.status]; break;
+        case 'qcnt': x=a.qualPairs.length; y=b.qualPairs.length; break;
+        case 's25': x=a.best?a.best.s25:-1e15; y=b.best?b.best.s25:-1e15; break;
+        case 's26': x=a.best?a.best.s26:-1e15; y=b.best?b.best.s26:-1e15; break;
+        case 'sumBoth': x=a.best?a.best.sumBoth:-1e15; y=b.best?b.best.sumBoth:-1e15; break;
+        default: {
+          const dSt = statusRankOrder[a.status] - statusRankOrder[b.status];
+          if(dSt !== 0) return dSt;
+          const dSum = (b.best?b.best.sumBoth:-1e15) - (a.best?a.best.sumBoth:-1e15);
+          if(dSum !== 0) return dSum;
+          return a.mgr.o.localeCompare(b.mgr.o,'zh-Hant') || a.mgr.id.localeCompare(b.mgr.id);
+        }
+      }
+      const cmp = (typeof x==='number') ? (x-y) : String(x).localeCompare(String(y),'zh-Hant');
+      return s.dir * cmp || a.mgr.id.localeCompare(b.mgr.id);
+    });
+    headers = [
+      ['plant','廠區',false],['d','區部',false],['o','通訊處',false],['mentor','指導處經理',false],
+      ['mgr','區經理',false],['loaded','AS/SAS',true],['status','狀態',false],['qcnt','合格組數',true],
+      [null,'最佳組合（2 人）',false],['s25','2025 合計',true],['s26','2026 合計',true],['sumBoth','兩年合計',true],
+      [null,'警示',false],[null,'操作',false],
+    ];
+    totalCols = headers.length;
+    $('selCountLabel').textContent = `顯示 ${fmt(rows.length)} 區（依區總覽）`;
+    $('selFootnote').textContent = '預設排序：可組隊 → 待同步 → 未達標 → 人數不足，並依兩年合計由高至低。點擊「展開明細」可查看所有候選人與備選組合。';
+    renderRow = e => {
+      const opened = selState.expanded.has(e.mgr.id);
+      const bestHtml = e.best
+        ? `<div class="pair-cell"><b>${esc(e.best.a.p.name)}</b>(${esc(e.best.a.p.rank)}) ＋ <b>${esc(e.best.b.p.name)}</b>(${esc(e.best.b.p.rank)})<small>${esc(e.best.a.p.id)} / ${esc(e.best.b.p.id)}</small></div>`
+        : (e.closest ? `<div class="pair-cell muted">最接近：${esc(e.closest.a.p.name)}＋${esc(e.closest.b.p.name)}<small>2025差${fmt(e.closest.gap25)}／2026差${fmt(e.closest.gap26)}</small></div>` : '<span class="muted">—</span>');
+      const warnHtml = e.best
+        ? (e.best.warn.tags.map(t=>`<span class="badge ${t.cls}">${esc(t.text)}</span>`).join('') || '<span class="muted">—</span>')
+        : (e.excludedByRule ? `<span class="badge b-warn">已排除 ${e.excludedByRule} 組</span>` : '<span class="muted">—</span>');
+      return `<tr class="data-row">
+        <td class="nowrap">${esc(e.plant)}</td>
+        <td class="nowrap">${esc(e.mgr.d)}</td>
+        <td class="nowrap"><b>${esc(e.mgr.o)}</b></td>
+        <td class="nowrap" style="font-size:12px">${esc(e.mentor)}</td>
+        <td class="nowrap"><b>${esc(e.mgr.name)}</b> <span class="b-rank">${esc(e.mgr.rank)}</span><div class="muted" style="font-size:11px">${esc(e.mgr.id)}</div></td>
+        <td class="num nowrap">${fmt(e.loadedCount)} / ${fmt(e.cands.length)}${e.missingCount?`<div class="muted" style="font-size:10.5px">缺 ${e.missingCount}</div>`:''}</td>
+        <td class="nowrap">${statusBadge(e.status)}</td>
+        <td class="num">${fmt(e.qualPairs.length)}</td>
+        <td>${bestHtml}</td>
+        <td class="num nowrap">${e.best?fmt(e.best.s25):'—'}</td>
+        <td class="num nowrap">${e.best?fmt(e.best.s26):'—'}</td>
+        <td class="num nowrap"><b>${e.best?fmt(e.best.sumBoth):'—'}</b></td>
+        <td><div class="badges">${warnHtml}</div></td>
+        <td class="nowrap"><div class="controls">
+          <button class="btn btn-sm" data-exp="${esc(e.mgr.id)}" type="button">${opened?'收合':'展開明細'}</button>
+          <button class="btn btn-sm" data-jump="${esc(e.mgr.id)}" type="button">組織圖</button>
+        </div></td>
+      </tr>${opened?`<tr class="detail-tr"><td colspan="${totalCols}">${renderMgrDetailHtml(e)}</td></tr>`:''}`;
+    };
+  } else if(sv === 'pair'){
+    const s = selState.sortPair;
+    rows = [...selComputed.pairRows].sort((x,y) => {
+      let a, b;
+      switch(s.col){
+        case 'plant': a=x.mgr.r; b=y.mgr.r; break;
+        case 'o': a=x.office; b=y.office; break;
+        case 'mgr': a=x.mgr.name; b=y.mgr.name; break;
+        case 's25': a=x.s25; b=y.s25; break;
+        case 's26': a=x.s26; b=y.s26; break;
+        case 'share': a=x.warn.maxShare; b=y.warn.maxShare; break;
+        default: a=x.sumBoth; b=y.sumBoth;
+      }
+      const cmp = (typeof a==='number') ? (a-b) : String(a).localeCompare(String(b),'zh-Hant');
+      return s.dir * cmp;
+    });
+    headers = [
+      ['plant','廠區',false],['o','通訊處 / 處經理',false],['mgr','區經理',false],
+      [null,'隊員 A',false],[null,'A 2025',true],[null,'A 2026',true],
+      [null,'隊員 B',false],[null,'B 2025',true],[null,'B 2026',true],
+      ...(show24?[[null,'2024 參考(A+B)',true]]:[]),
+      ['s25','合計 2025',true],['s26','合計 2026',true],['sumBoth','兩年合計',true],
+      ['share','最高單人佔比',true],[null,'警示',false],[null,'定位',false],
+    ];
+    totalCols = headers.length;
+    $('selCountLabel').textContent = `顯示 ${fmt(rows.length)} 組符合條件的 2 人組合`;
+    $('selFootnote').textContent = '每組兩位隊員皆同通訊處、職級為 AS/SAS，並歸屬同一區經理轄下。';
+    renderRow = pr => {
+      const f24sum = (pr.a.f24!==null && pr.b.f24!==null) ? fmt(pr.a.f24+pr.b.f24) : '<span class="badge b-pend">待同步</span>';
+      return `<tr class="data-row">
+        <td class="nowrap">${esc(PLANT_MAP[pr.mgr.r]?.short||pr.mgr.r)}</td>
+        <td class="nowrap"><b>${esc(pr.office)}</b><div class="muted" style="font-size:11px">${esc(pr.mentor)}</div></td>
+        <td class="nowrap">${esc(pr.mgr.name)} <span class="b-rank">${esc(pr.mgr.rank)}</span><div class="muted" style="font-size:11px">${esc(pr.mgr.id)}</div></td>
+        <td class="nowrap"><b>${esc(pr.a.p.name)}</b> <span class="b-rank">${esc(pr.a.p.rank)}</span><div class="muted" style="font-size:11px">${esc(pr.a.p.id)}</div></td>
+        <td class="num nowrap">${fmtFycCell(pr.a.f25)}</td>
+        <td class="num nowrap">${fmtFycCell(pr.a.f26)}</td>
+        <td class="nowrap"><b>${esc(pr.b.p.name)}</b> <span class="b-rank">${esc(pr.b.p.rank)}</span><div class="muted" style="font-size:11px">${esc(pr.b.p.id)}</div></td>
+        <td class="num nowrap">${fmtFycCell(pr.b.f25)}</td>
+        <td class="num nowrap">${fmtFycCell(pr.b.f26)}</td>
+        ${show24?`<td class="num nowrap">${f24sum}</td>`:''}
+        <td class="num nowrap"><b>${fmt(pr.s25)}</b></td>
+        <td class="num nowrap"><b>${fmt(pr.s26)}</b></td>
+        <td class="num nowrap"><b style="color:var(--accent)">${fmt(pr.sumBoth)}</b></td>
+        <td class="num nowrap">${Math.min(100,Math.round(pr.warn.maxShare*100))}%${pr.warn.maxShare>1?'+':''}</td>
+        <td><div class="badges">${pr.warn.tags.map(t=>`<span class="badge ${t.cls}">${esc(t.text)}</span>`).join('')||'<span class="muted">—</span>'}</div></td>
+        <td><button class="btn btn-sm" data-jump="${esc(pr.mgr.id)}" type="button">組織圖</button></td>
+      </tr>`;
+    };
+  } else {
+    const s = selState.sortCand;
+    rows = [...selComputed.candRows].sort((x,y) => {
+      let a, b;
+      switch(s.col){
+        case 'plant': a=x.plant; b=y.plant; break;
+        case 'd': a=x.p.d; b=y.p.d; break;
+        case 'o': a=x.p.o; b=y.p.o; break;
+        case 'id': a=x.p.id; b=y.p.id; break;
+        case 'name': a=x.p.name; b=y.p.name; break;
+        case 'rank': a=x.p.rank; b=y.p.rank; break;
+        case 'fyc25': a=x.f25===null?-1e15:x.f25; b=y.f25===null?-1e15:y.f25; break;
+        case 'fyc24': a=x.f24===null?-1e15:x.f24; b=y.f24===null?-1e15:y.f24; break;
+        default: a=x.f26===null?-1e15:x.f26; b=y.f26===null?-1e15:y.f26;
+      }
+      const cmp = (typeof a==='number') ? (a-b) : String(a).localeCompare(String(b),'zh-Hant');
+      return s.dir * cmp || x.p.id.localeCompare(y.p.id);
+    });
+    headers = [
+      ['plant','廠區',false],['d','區部',false],['o','通訊處',false],['id','業務員代碼',false],
+      ['name','姓名',false],['rank','職級',false],[null,'所屬 UM / SUM',false],[null,'直屬主管',false],
+      [null,'FYC 狀態',false],['fyc26','2026 年 FYC',true],['fyc25','2025 年 FYC',true],
+      ...(show24?[['fyc24','2024 年 FYC',true]]:[]),
+      [null,'定位',false],
+    ];
+    totalCols = headers.length;
+    $('selCountLabel').textContent = `顯示 ${fmt(rows.length)} 位 AS / SAS`;
+    $('selFootnote').textContent = '「未歸屬 UM/SUM」代表該員直接隸屬於 DM、SDM、PDM、SSU、AD、AVP、ASA 或 AAV，未在任何 UM/SUM 轄下。';
+    renderRow = c => `<tr class="data-row">
+      <td class="nowrap">${esc(c.plant)}</td>
+      <td class="nowrap">${esc(c.p.d)}</td>
+      <td class="nowrap">${esc(c.p.o)}</td>
+      <td class="nowrap">${esc(c.p.id)}</td>
+      <td class="nowrap"><b>${esc(c.p.name)}</b></td>
+      <td class="nowrap"><span class="b-rank">${esc(c.p.rank)}</span></td>
+      <td class="nowrap">${c.mgrs.length?c.mgrs.map(m=>esc(m.name)+'('+esc(m.rank)+')').join('、'):'<span class="badge b-warn">未歸屬</span>'}</td>
+      <td class="nowrap" style="font-size:12px">${c.boss?esc(c.boss.name)+' ('+esc(c.boss.rank)+')':'—'}</td>
+      <td class="nowrap">${c.loaded?'<span class="badge b-ok">已載入</span>':'<span class="badge b-pend">待同步</span>'}</td>
+      <td class="num nowrap">${fmtFycCell(c.f26)}</td>
+      <td class="num nowrap">${fmtFycCell(c.f25)}</td>
+      ${show24?`<td class="num nowrap">${fmtFycCell(c.f24)}</td>`:''}
+      <td><button class="btn btn-sm" data-jump="${esc(c.p.id)}" type="button">組織圖</button></td>
+    </tr>`;
+  }
+
+  const curSort = sv==='mgr'?selState.sortMgr:(sv==='pair'?selState.sortPair:selState.sortCand);
+  $('selHead').innerHTML = '<tr>' + headers.map(([k,lbl,isNum]) => {
+    if(!k) return `<th class="static-th ${isNum?'num':''}">${esc(lbl)}</th>`;
+    const arrow = curSort.col===k ? (curSort.dir===1?' ↑':' ↓') : ' ↕';
+    return `<th class="${isNum?'num':''}"><button type="button" data-sort="${esc(k)}" data-num="${isNum?1:0}">${esc(lbl)}${arrow}</button></th>`;
+  }).join('') + '</tr>';
+
+  const pages = Math.max(1, Math.ceil(rows.length / selState.pageSize));
+  selState.page = Math.min(selState.page, pages);
+  const slice = rows.slice((selState.page-1)*selState.pageSize, selState.page*selState.pageSize);
+  $('selBody').innerHTML = slice.length ? slice.map(renderRow).join('') : `<tr><td colspan="${totalCols}" class="empty">目前篩選條件下沒有符合的資料</td></tr>`;
+  $('selPageInfo').textContent = `${selState.page} / ${pages} 頁（共 ${fmt(rows.length)} 筆）`;
+  $('selPrev').disabled = selState.page <= 1;
+  $('selNext').disabled = selState.page >= pages;
+
+  for(const b of $('selHead').querySelectorAll('button[data-sort]')){
+    b.onclick = () => {
+      const k = b.dataset.sort, isNum = b.dataset.num==='1';
+      if(curSort.col === k) curSort.dir = -curSort.dir;
+      else { curSort.col = k; curSort.dir = isNum ? -1 : 1; }
+      selState.page = 1;
+      renderSelTable();
+    };
+  }
+}
+
+$('selBody').addEventListener('click', ev => {
+  const exp = ev.target.closest('button[data-exp]');
+  if(exp){
+    const id = exp.dataset.exp;
+    selState.expanded.has(id) ? selState.expanded.delete(id) : selState.expanded.add(id);
+    renderSelTable();
+    return;
+  }
+  const jmp = ev.target.closest('button[data-jump]');
+  if(jmp){
+    const p = people.get(jmp.dataset.jump);
+    if(p){ showView('org'); reveal(p); }
+  }
+});
+
+function renderSelection(){
+  computeSelection();
+  renderPlantCards();
+  renderSelBanner();
+  renderSelKpis();
+  renderSelTable();
+}
+
+// Bind Selection Controls
+$('selDistrict').onchange = () => { selState.district = $('selDistrict').value; selState.office = 'all'; selState.page = 1; populateSelSelects(); renderSelection(); };
+$('selOffice').onchange = () => { selState.office = $('selOffice').value; selState.page = 1; renderSelection(); };
+$('selStatus').onchange = () => { selState.status = $('selStatus').value; selState.page = 1; renderSelection(); };
+$('selWarn').onchange = () => { selState.warnRule = $('selWarn').value; selState.page = 1; renderSelection(); };
+$('thr25').oninput = () => { const v = Number($('thr25').value); selState.thr25 = Number.isFinite(v)&&v>=0 ? v : 300000; selState.page = 1; renderSelection(); };
+$('thr26').oninput = () => { const v = Number($('thr26').value); selState.thr26 = Number.isFinite(v)&&v>=0 ? v : 500000; selState.page = 1; renderSelection(); };
+$('resetThr').onclick = () => { $('thr25').value = 300000; $('thr26').value = 500000; selState.thr25 = 300000; selState.thr26 = 500000; selState.page = 1; renderSelection(); };
+$('selQuery').oninput = () => { selState.query = $('selQuery').value; selState.page = 1; renderSelection(); };
+$('incExtraMgr').onchange = () => { selState.incExtra = $('incExtraMgr').checked; selState.page = 1; renderSelection(); };
+$('show2024').onchange = () => { selState.show2024 = $('show2024').checked; renderSelTable(); };
+$('candAssign').onchange = () => { selState.candAssign = $('candAssign').value; selState.page = 1; renderSelection(); };
+$('subMgr').onclick = () => { selState.subView='mgr'; selState.page=1; renderSelTable(); };
+$('subPair').onclick = () => { selState.subView='pair'; selState.page=1; renderSelTable(); };
+$('subCand').onclick = () => { selState.subView='cand'; selState.page=1; renderSelTable(); };
+$('selPrev').onclick = () => { selState.page--; renderSelTable(); };
+$('selNext').onclick = () => { selState.page++; renderSelTable(); };
+
+/* ==================== TAB 2: ORG CHART (Original + FYC) ==================== */
+let region='', district='', office='', opened=new Set(), limits=new Map(), selected=null, focus=null, scale=1, districtClosed=new Set();
+const sumLen=a=>a.reduce((n,x)=>n+x.length,0);
+function regions(){
+  $('regions').innerHTML='';
+  const maxN = Math.max(1, ...[...group.values()].map(d => sumLen([...d.values()].flatMap(o=>[...o.values()]))));
+  for(const r of regionOrder.filter(r=>group.has(r))){
+    const n = sumLen([...group.get(r).values()].flatMap(o=>[...o.values()]));
+    const b = document.createElement('button');
+    b.className = 'region' + (r===region?' active':'');
+    b.innerHTML = '<b>'+esc(r)+'</b><span>'+fmt(n)+' 人</span><div class="meter"><i style="width:'+100*n/maxN+'%"></i></div>';
+    b.onclick = () => chooseRegion(r);
+    $('regions').append(b);
+  }
+}
+function chooseRegion(r){
+  if(!group.has(r)) return;
+  region = r; districtClosed.clear();
+  district = [...group.get(r).keys()].sort((a,b)=>a.localeCompare(b,'zh-Hant'))[0];
+  office = [...group.get(r).get(district).keys()].sort((a,b)=>a.localeCompare(b,'zh-Hant'))[0];
+  chooseOffice(district, office);
+}
+function chooseOffice(d, o){
+  district=d; office=o; focus=null; selected=null; scale=1; opened.clear(); limits.clear();
+  for(const p of roots()) opened.add(p.id);
+  renderOrg(); $('canvas').scrollTo(0,0);
+}
+function roots(){
+  const a = group.get(region)?.get(district)?.get(office) || [];
+  return a.filter(p => !people.has(p.boss) || p.boss===p.id);
+}
+function sidebar(){
+  $('regionTitle').textContent = region;
+  $('offices').innerHTML = '';
+  for(const [d, os] of [...(group.get(region)||[])].sort(([a],[b])=>a.localeCompare(b,'zh-Hant'))){
+    const section = document.createElement('div'); section.className='district';
+    const head = document.createElement('button'); head.className='district-head';
+    head.textContent = (districtClosed.has(d)?'▸ ':'▾ ')+d+' · '+fmt(sumLen([...os.values()]));
+    head.onclick = () => { districtClosed.has(d)?districtClosed.delete(d):districtClosed.add(d); sidebar(); };
+    section.append(head);
+    if(!districtClosed.has(d)){
+      for(const [o, a] of [...os].sort(([a],[b])=>a.localeCompare(b,'zh-Hant'))){
+        const b = document.createElement('button');
+        b.className = 'office' + (district===d&&office===o?' active':'');
+        b.innerHTML = '<span>'+esc(o)+'</span><span>'+fmt(a.length)+' 人</span>';
+        b.onclick = () => chooseOffice(d, o);
+        section.append(b);
+      }
+    }
+    $('offices').append(section);
+  }
+}
+function detail(){
+  const el = $('detail');
+  el.className = 'detail' + (selected?' show':'');
+  if(!selected || !people.has(selected)) return;
+  const p = people.get(selected), manager = people.get(p.boss);
+  const f25 = getFycVal(p.id, 2025), f26 = getFycVal(p.id, 2026), f24 = getFycVal(p.id, 2024);
+  const fycText = (f25===null&&f26===null)
+    ? '<span class="badge b-pend">FYC 待同步</span>'
+    : `2025 FYC: <b>${f25===null?'待同步':fmt(f25)}</b>｜2026 FYC: <b>${f26===null?'待同步':fmt(f26)}</b>${f24!==null?`｜2024: ${fmt(f24)}`:''}`;
+  const isOpenMgr = OPEN_REGIONS.includes(p.r) && (p.rank==='UM'||p.rank==='SUM'||p.rank==='SSU'||p.rank==='UMC');
+  el.innerHTML = `<b>${esc(p.name)} · ${esc(p.rank)}</b><span>編號 ${esc(p.id)}</span><span>直屬主管：${manager?esc(manager.name)+' ('+esc(manager.rank)+')':'原始資料未填'}</span><span>直屬 ${p.children.length} 人｜所有下層 ${fmt(total(p))} 人</span><span>${fycText}</span>
+    <div class="d-actions">
+      ${isOpenMgr?`<button class="btn" id="jumpSelMgr" type="button">查看此區遴選</button>`:''}
+      <button class="btn" id="focusPerson" type="button">查看此人團隊</button>
+    </div>`;
+  $('focusPerson').onclick = () => { focus=p.id; opened.add(p.id); draw(); $('canvas').scrollTo(0,0); };
+  if(isOpenMgr && $('jumpSelMgr')){
+    $('jumpSelMgr').onclick = () => {
+      selState.plant = p.r; selState.district = p.d; selState.office = p.o;
+      selState.status = 'all'; selState.query = p.id; selState.subView = 'mgr';
+      if(p.rank==='SSU'||p.rank==='UMC'){ selState.incExtra = true; $('incExtraMgr').checked = true; }
+      selState.expanded.add(p.id);
+      $('selQuery').value = p.id; $('selStatus').value = 'all';
+      populateSelSelects(); renderSelection(); showView('sel');
+    };
+  }
+}
+function node(p, seen=new Set()){
+  const li = document.createElement('li'); li.className='node';
+  if(seen.has(p.id)){ li.textContent='循環關係：'+p.id; return li; }
+  const ancestry = new Set(seen); ancestry.add(p.id);
+  const card = document.createElement('div');
+  const isCand = p.rank==='AS'||p.rank==='SAS';
+  card.className = 'person' + (p.children.length?' manager':(isCand?' cand':'')) + (p.id===selected?' selected':'');
+  card.dataset.person = p.id;
+  const f25 = getFycVal(p.id, 2025), f26 = getFycVal(p.id, 2026);
+  const fycMini = (f25===null&&f26===null)
+    ? '<div class="fyc-mini miss">FYC 待同步</div>'
+    : `<div class="fyc-mini">25: ${f25===null?'—':fmt(f25)} · 26: ${f26===null?'—':fmt(f26)}</div>`;
+  const info = document.createElement('div');
+  info.className = 'person-info'; info.tabIndex=0; info.role='button';
+  info.innerHTML = `<div class="name">${esc(p.name)} <span class="rank">${esc(p.rank)}</span></div><div class="id">${esc(p.id)}</div><div class="count">${p.children.length?'直屬 '+p.children.length+' 人 · 下層 '+fmt(total(p))+' 人':'無直屬下屬'}</div>${fycMini}`;
+  info.onclick = () => { selected=p.id; draw(true); };
+  info.onkeydown = e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); info.click(); } };
+  card.append(info);
+  if(p.children.length){
+    const toggle = document.createElement('button'); toggle.className='toggle';
+    toggle.textContent = opened.has(p.id)?'−':'＋';
+    toggle.setAttribute('aria-label', (opened.has(p.id)?'收合':'展開')+p.name);
+    toggle.onclick = () => { opened.has(p.id)?opened.delete(p.id):opened.add(p.id); draw(true); };
+    card.append(toggle);
+  }
+  li.append(card);
+  if(opened.has(p.id) && p.children.length){
+    const ul = document.createElement('ul');
+    const max = limits.get(p.id) || 18;
+    for(const c of p.children.slice(0, max)) ul.append(node(c, ancestry));
+    if(p.children.length > max){
+      const b = document.createElement('button'); b.className='more';
+      b.textContent = '顯示更多 '+(p.children.length-max)+' 人';
+      b.onclick = () => { limits.set(p.id, max+30); draw(true); };
+      const wrap = document.createElement('li'); wrap.append(b); ul.append(wrap);
+    }
+    li.append(ul);
+  }
+  return li;
+}
+function draw(preserve=false){
+  const canvas=$('canvas'), x=canvas.scrollLeft, y=canvas.scrollTop;
+  const list = (focus && people.has(focus)) ? [people.get(focus)] : roots();
+  const a = group.get(region)?.get(district)?.get(office) || [];
+  $('crumb').textContent = region+' / '+district+' / '+office;
+  $('title').textContent = (focus && people.has(focus)) ? people.get(focus).name+' 的團隊' : office;
+  $('subtitle').textContent = (focus && people.has(focus)) ? '團隊成員（含本人） '+fmt(total(people.get(focus))+1)+' 人' : '通訊處共 '+fmt(a.length)+' 人 · '+list.length+' 個組織起點';
+  $('tree').innerHTML = '';
+  const ul = document.createElement('ul');
+  for(const p of list) ul.append(node(p));
+  $('tree').append(ul);
+  if(!list.length) $('tree').textContent = '此通訊處無法辨識組織起點';
+  $('tree').style.zoom = scale;
+  $('zoom').textContent = Math.round(scale*100)+'%';
+  detail();
+  if(preserve){ canvas.scrollLeft=x; canvas.scrollTop=y; }
+}
+function renderOrg(){ regions(); sidebar(); draw(); }
+function reveal(p){
+  region=p.r; district=p.d; office=p.o; districtClosed.delete(district);
+  focus=null; selected=p.id; opened.clear(); limits.clear();
+  let cur=p, seen=new Set();
+  while(people.has(cur.boss) && !seen.has(cur.id)){
+    seen.add(cur.id);
+    const parent=people.get(cur.boss);
+    opened.add(parent.id);
+    limits.set(parent.id, Math.max(18, parent.children.findIndex(c=>c.id===cur.id)+1));
+    cur=parent;
+  }
+  renderOrg();
+  requestAnimationFrame(()=>document.querySelector('[data-person="'+p.id+'"]')?.scrollIntoView({block:'center',inline:'center'}));
+  $('results').innerHTML='';
+}
+$('search').oninput = () => {
+  const q = $('search').value.trim().toLowerCase(), res = $('results'); res.innerHTML='';
+  if(!q) return;
+  const matches = [...people.values()].filter(p => [p.name,p.id,p.o,p.rank].some(v=>v.toLowerCase().includes(q)));
+  for(const p of matches.slice(0,35)){
+    const b = document.createElement('button');
+    b.innerHTML = '<b>'+esc(p.name)+' · '+esc(p.rank)+'</b>　'+esc(p.id)+'<small>'+esc(p.r+' / '+p.d+' / '+p.o)+'</small>';
+    b.onclick = () => { showView('org'); reveal(p); $('search').value = p.name+' · '+p.id; };
+    res.append(b);
+  }
+  if(!matches.length || matches.length>35){
+    const t = document.createElement('div'); t.className='empty';
+    t.textContent = matches.length ? '共 '+fmt(matches.length)+' 筆，顯示前 35 筆，請縮小查詢範圍' : '找不到符合的人員';
+    res.append(t);
+  }
+};
+document.addEventListener('click', e => { if(!e.target.closest('.search')) $('results').innerHTML=''; });
+$('reset').onclick = () => chooseOffice(district, office);
+$('collapse').onclick = () => { opened.clear(); draw(); };
+$('plus').onclick = () => { scale=Math.min(1.5, scale+.1); draw(true); };
+$('minus').onclick = () => { scale=Math.max(.5, scale-.1); draw(true); };
+$('zoom').onclick = () => { scale=1; draw(true); };
+
+/* ==================== TAB 3: PEOPLE STATS (Original + FYC) ==================== */
+const reportHeaders = ['區域中心','通訊處','業務員代碼','姓名','職級','直屬人數','下層人數','2025 FYC','2026 FYC'];
+let reportRanks=[], chosenRanks=new Set(), reportPage=1, reportSort=6, reportDir=-1, reportData=[];
+const pageSize=50;
+const rv=id=>$(id).value;
+function fillSelect(id, items, preferred){
+  const e=$(id), old=preferred||e.value; e.innerHTML='';
+  for(const item of items){ const o=document.createElement('option'); o.value=item; o.textContent=item; e.append(o); }
+  if(items.includes(old)) e.value=old;
+}
+function setReportScope(){
+  const sc=rv('scope');
+  $('regionFilter').classList.toggle('hidden', sc==='company');
+  $('districtFilter').classList.toggle('hidden', !['district','office'].includes(sc));
+  $('officeFilter').classList.toggle('hidden', sc!=='office');
+  fillSelect('reportRegion', regionOrder.filter(x=>group.has(x)));
+  const ds=group.get(rv('reportRegion'));
+  fillSelect('reportDistrict', ds?[...ds.keys()].sort((a,b)=>a.localeCompare(b,'zh-Hant')):[]);
+  const os=ds?.get(rv('reportDistrict'));
+  fillSelect('reportOffice', os?[...os.keys()].sort((a,b)=>a.localeCompare(b,'zh-Hant')):[]);
+  reportPage=1; drawReport();
+}
+function rankControls(){
+  const box=$('rankFilters'); box.innerHTML='';
+  for(const rank of reportRanks){
+    const lab=document.createElement('label'); lab.className='rankcheck';
+    const inp=document.createElement('input'); inp.type='checkbox'; inp.checked=chosenRanks.has(rank);
+    inp.onchange=()=>{ inp.checked?chosenRanks.add(rank):chosenRanks.delete(rank); reportPage=1; drawReport(); };
+    lab.append(inp, document.createTextNode(rank)); box.append(lab);
+  }
+}
+function filteredPeople(){
+  const sc=rv('scope'), q=rv('reportQuery').trim().toLowerCase();
+  return [...people.values()].filter(p =>
+    chosenRanks.has(p.rank) &&
+    (sc==='company'||p.r===rv('reportRegion')) &&
+    (!['district','office'].includes(sc)||p.d===rv('reportDistrict')) &&
+    (sc!=='office'||p.o===rv('reportOffice')) &&
+    (!q||p.id.toLowerCase().includes(q)||p.name.toLowerCase().includes(q))
+  ).map(p => [p.r, p.o, p.id, p.name, p.rank, p.children.length, total(p), getFycVal(p.id,2025), getFycVal(p.id,2026)])
+  .sort((a,b) => {
+    const x=a[reportSort], y=b[reportSort];
+    if(reportSort>=7){
+      const nx = x===null?-1e15:x, ny = y===null?-1e15:y;
+      return reportDir*(nx-ny) || a[2].localeCompare(b[2]);
+    }
+    return reportDir*(typeof x==='number'?x-y:String(x).localeCompare(String(y),'zh-Hant')) || a[2].localeCompare(b[2]);
+  });
+}
+function drawReport(){
+  reportData = filteredPeople();
+  const n = reportData.length, pages = Math.max(1, Math.ceil(n/pageSize));
+  reportPage = Math.min(reportPage, pages);
+  $('reportCount').textContent = fmt(n)+' 位符合條件的人員';
+  $('reportScope').textContent = rv('scope')==='company' ? '全公司' : [rv('reportRegion'), ...(['district','office'].includes(rv('scope'))?[rv('reportDistrict')]:[]), ...(rv('scope')==='office'?[rv('reportOffice')]:[])].join(' / ');
+  $('reportRows').innerHTML = reportData.slice((reportPage-1)*pageSize, reportPage*pageSize).map(row =>
+    '<tr class="data-row">' + row.map((v,i) => {
+      if(i>=7) return '<td class="num nowrap">'+fmtFycCell(v)+'</td>';
+      if(i>=5) return '<td class="num nowrap">'+fmt(v)+'</td>';
+      return '<td class="nowrap">'+esc(v)+'</td>';
+    }).join('') + '</tr>'
+  ).join('') || '<tr><td colspan="9" class="empty">沒有符合條件的人員</td></tr>';
+  $('reportHead').innerHTML = '<tr>' + reportHeaders.map((h,i) => `<th class="${i>=5?'num':''}"><button type="button" data-sort="${i}">${esc(h)}${i===reportSort?(reportDir===1?' ↑':' ↓'):' ↕'}</button></th>`).join('') + '</tr>';
+  for(const b of $('reportHead').querySelectorAll('button')){
+    b.onclick = () => {
+      const i = Number(b.dataset.sort);
+      reportDir = reportSort===i ? -reportDir : (i>=5?-1:1);
+      reportSort = i; reportPage = 1; drawReport();
+    };
+  }
+  $('pageInfo').textContent = reportPage+' / '+pages+' 頁';
+  $('prevPage').disabled = reportPage===1;
+  $('nextPage').disabled = reportPage===pages;
+  $('exportXlsx').disabled = !n;
+}
+for(const id of ['scope','reportRegion','reportDistrict','reportOffice']) $(id).onchange = setReportScope;
+$('reportQuery').oninput = () => { reportPage=1; drawReport(); };
+$('rankAll').onclick = () => { chosenRanks=new Set(reportRanks); rankControls(); reportPage=1; drawReport(); };
+$('rankNone').onclick = () => { chosenRanks.clear(); rankControls(); reportPage=1; drawReport(); };
+$('prevPage').onclick = () => { reportPage--; drawReport(); };
+$('nextPage').onclick = () => { reportPage++; drawReport(); };
+
+/* ==================== VIEW SWITCHING ==================== */
+function showView(tab){
+  $('selPanel').classList.toggle('hidden', tab!=='sel');
+  $('orgPanel').classList.toggle('hidden', tab!=='org');
+  $('reportPanel').classList.toggle('hidden', tab!=='stats');
+  $('selView').classList.toggle('active', tab==='sel');
+  $('orgView').classList.toggle('active', tab==='org');
+  $('statsView').classList.toggle('active', tab==='stats');
+  if(tab==='stats') drawReport();
+  if(tab==='org') renderOrg();
+}
+$('selView').onclick = () => showView('sel');
+$('orgView').onclick = () => showView('org');
+$('statsView').onclick = () => showView('stats');
+
+/* ==================== MULTI-SHEET XLSX EXPORT (Uncompressed ZIP Store) ==================== */
+function zipStore(files){
+  const enc=new TextEncoder(), chunks=[], directory=[]; let offset=0, centralSize=0;
+  const crcTable=Uint32Array.from({length:256},(_,i)=>{let c=i;for(let j=0;j<8;j++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0;});
+  const crc=b=>{let c=0xffffffff;for(const x of b)c=crcTable[(c^x)&255]^(c>>>8);return (c^0xffffffff)>>>0;};
+  function buffer(n){const b=new Uint8Array(n),v=new DataView(b.buffer);return {b,u16:(o,x)=>v.setUint16(o,x,true),u32:(o,x)=>v.setUint32(o,x,true)};}
+  for(const [name,content] of Object.entries(files)){
+    const path=enc.encode(name), data=enc.encode(content), sum=crc(data);
+    const l=buffer(30); l.u32(0,0x04034b50); l.u16(4,20); l.u16(6,0x800); l.u16(12,33); l.u32(14,sum); l.u32(18,data.length); l.u32(22,data.length); l.u16(26,path.length);
+    chunks.push(l.b, path, data);
+    const c=buffer(46); c.u32(0,0x02014b50); c.u16(4,20); c.u16(6,20); c.u16(8,0x800); c.u16(14,33); c.u32(16,sum); c.u32(20,data.length); c.u32(24,data.length); c.u16(28,path.length); c.u32(42,offset);
+    directory.push(c.b, path); centralSize += 46+path.length; offset += 30+path.length+data.length;
+  }
+  const end=buffer(22); end.u32(0,0x06054b50); end.u16(8,Object.keys(files).length); end.u16(10,Object.keys(files).length); end.u32(12,centralSize); end.u32(16,offset);
+  return new Blob([...chunks, ...directory, end.b], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function sanitizeSheetName(s){ return String(s).replace(/[\\/?*[\]:]/g,'').slice(0,31) || 'Sheet'; }
+function makeWorkbookMulti(sheets){
+  const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main', rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships', pkg='http://schemas.openxmlformats.org/package/2006/relationships', pre='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const files = {};
+  const overrides = sheets.map((_,idx)=>`<Override PartName="/xl/worksheets/sheet${idx+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('');
+  files['[Content_Types].xml'] = `${pre}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${overrides}</Types>`;
+  files['_rels/.rels'] = `${pre}<Relationships xmlns="${pkg}"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+  const sheetXmlTags = sheets.map((sh,idx)=>`<sheet name="${xmlEsc(sanitizeSheetName(sh.name))}" sheetId="${idx+1}" r:id="rId${idx+1}"/>`).join('');
+  files['xl/workbook.xml'] = `${pre}<workbook xmlns="${ns}" xmlns:r="${rel}"><sheets>${sheetXmlTags}</sheets></workbook>`;
+  const relTags = sheets.map((_,idx)=>`<Relationship Id="rId${idx+1}" Type="${rel}/worksheet" Target="worksheets/sheet${idx+1}.xml"/>`).join('') + `<Relationship Id="rId${sheets.length+1}" Type="${rel}/styles" Target="styles.xml"/>`;
+  files['xl/_rels/workbook.xml.rels'] = `${pre}<Relationships xmlns="${pkg}">${relTags}</Relationships>`;
+  files['xl/styles.xml'] = `${pre}<styleSheet xmlns="${ns}"><fonts count="2"><font><sz val="10"/><name val="Microsoft JhengHei"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Microsoft JhengHei"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF123449"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+
+  sheets.forEach((sh, idx) => {
+    const all = [sh.headers, ...sh.rows];
+    const lastCol = colLetter(sh.headers.length-1);
+    const end = lastCol + all.length;
+    const colsXml = (sh.widths || sh.headers.map(()=>15)).map((w,ci)=>`<col min="${ci+1}" max="${ci+1}" width="${w}" customWidth="1"/>`).join('');
+    const body = all.map((row, ri) => '<row r="'+(ri+1)+'">' + row.map((v, ci) => {
+      const ref = colLetter(ci)+(ri+1);
+      if(ri>0 && typeof v==='number' && Number.isFinite(v)) return `<c r="${ref}" s="2"><v>${v}</v></c>`;
+      return `<c r="${ref}" t="inlineStr"${ri===0?' s="1"':''}><is><t xml:space="preserve">${xmlEsc(v===null||v===undefined?'':v)}</t></is></c>`;
+    }).join('') + '</row>').join('');
+    files[`xl/worksheets/sheet${idx+1}.xml`] = `${pre}<worksheet xmlns="${ns}"><dimension ref="A1:${end}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="16"/><cols>${colsXml}</cols><sheetData>${body}</sheetData><autoFilter ref="A1:${end}"/></worksheet>`;
+  });
+  return zipStore(files);
+}
+
+$('exportXlsx').onclick = () => {
+  const rows = reportData.map(r => r.map((v,i)=> (i>=7 && v===null) ? '待同步' : v));
+  const blob = makeWorkbookMulti([{name:'人員統計', headers:reportHeaders, rows, widths:[14,22,15,14,10,12,12,15,15]}]);
+  const a=document.createElement('a'); const sc=$('reportScope').textContent.replaceAll(' / ','_');
+  a.href=URL.createObjectURL(blob); a.download='人員統計_'+sc+'_'+new Date().toISOString().slice(0,10)+'.xlsx'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+};
+
+$('exportSelXlsx').onclick = () => {
+  const stLbl = {qualified:'可組隊', pending:'待同步', not_qualified:'未達標', insufficient:'AS/SAS不足2人'};
+  const warnLblMap = {none:'不排除（僅標示警示）', gt0:'排除任一人單年<=0', gte0:'排除任一人單年<0', gte100k:'排除任一人單年<100,000', share85:'排除單人佔比>=85%'};
+  const s1Headers = ['廠區','區域中心','區部','通訊處','指導處經理','區經理代碼','區經理姓名','區經理職級','AS/SAS總數','FYC已載入數','缺漏數','狀態','合格組數','最佳隊員A代碼','最佳隊員A姓名','最佳隊員A職級','A_2025','A_2026','最佳隊員B代碼','最佳隊員B姓名','最佳隊員B職級','B_2025','B_2026','合計2025','合計2026','兩年合計','警示'];
+  const s1Rows = selComputed.mgrRows.map(e => [
+    e.plant, e.mgr.r, e.mgr.d, e.mgr.o, e.mentor, e.mgr.id, e.mgr.name, e.mgr.rank,
+    e.cands.length, e.loadedCount, e.missingCount, stLbl[e.status], e.qualPairs.length,
+    e.best?e.best.a.p.id:'', e.best?e.best.a.p.name:'', e.best?e.best.a.p.rank:'', e.best?e.best.a.f25:'', e.best?e.best.a.f26:'',
+    e.best?e.best.b.p.id:'', e.best?e.best.b.p.name:'', e.best?e.best.b.p.rank:'', e.best?e.best.b.f25:'', e.best?e.best.b.f26:'',
+    e.best?e.best.s25:'', e.best?e.best.s26:'', e.best?e.best.sumBoth:'',
+    e.best ? (e.best.warn.tags.map(t=>t.text).join('、')||'無') : (e.excludedByRule?`已排除${e.excludedByRule}組`:''),
+  ]);
+  const s2Headers = ['廠區','區域中心','區部','通訊處','指導處經理','區經理代碼','區經理姓名','區經理職級','隊員A代碼','隊員A姓名','隊員A職級','A_2025','A_2026','隊員B代碼','隊員B姓名','隊員B職級','B_2025','B_2026','合計2025','合計2026','兩年合計','最高單人佔比%','警示'];
+  const s2Rows = selComputed.pairRows.map(pr => [
+    PLANT_MAP[pr.mgr.r]?.short||pr.mgr.r, pr.mgr.r, pr.mgr.d, pr.office, pr.mentor, pr.mgr.id, pr.mgr.name, pr.mgr.rank,
+    pr.a.p.id, pr.a.p.name, pr.a.p.rank, pr.a.f25, pr.a.f26,
+    pr.b.p.id, pr.b.p.name, pr.b.p.rank, pr.b.f25, pr.b.f26,
+    pr.s25, pr.s26, pr.sumBoth, Math.round(pr.warn.maxShare*1000)/10,
+    pr.warn.tags.map(t=>t.text).join('、')||'無',
+  ]);
+  const s3Headers = ['廠區','區域中心','區部','通訊處','業務員代碼','姓名','職級','所屬區經理','直屬主管','FYC狀態','2026 FYC','2025 FYC','2024 FYC'];
+  const s3Rows = selComputed.candRows.map(c => [
+    c.plant, c.p.r, c.p.d, c.p.o, c.p.id, c.p.name, c.p.rank,
+    c.mgrs.length?c.mgrs.map(m=>m.name+'('+m.rank+')').join('、'):'未歸屬UM/SUM',
+    c.boss?c.boss.name+'('+c.boss.rank+')':'',
+    c.loaded?'已載入':'待同步',
+    c.f26===null?'待同步':c.f26, c.f25===null?'待同步':c.f25, c.f24===null?'待同步':c.f24,
+  ]);
+  const s4Headers = ['項目','內容'];
+  const loaded = getLoadedFycCount();
+  const s4Rows = [
+    ['匯出時間', new Date().toLocaleString('zh-TW')],
+    ['資料來源模式', fycState.mode==='gdrive'?'Google Drive 即時同步':(fycState.mode==='local'?'本機匯入 Excel':'離線截斷快照')],
+    ['組織總人數', people.size],
+    ['全公司 FYC 已載入（2025&2026）', loaded],
+    ['全公司 FYC 缺漏數', people.size - loaded],
+    ['篩選廠區', selState.plant==='all'?'全部開放廠區（F15A + 世界先進1、2廠）':(PLANT_MAP[selState.plant]?.label||selState.plant)],
+    ['區經理職級範圍', selState.incExtra?'UM、SUM、SSU、UMC（含參考）':'UM、SUM（依簡報規定）'],
+    ['2025 合計門檻（30C）', selState.thr25],
+    ['2026 合計門檻（50C）', selState.thr26],
+    ['穩定度 / <=0 處理規則', warnLblMap[selState.warnRule]],
+    ['2027 績效採計', '不列入評選（避免考評作業過長）'],
+  ];
+  const blob = makeWorkbookMulti([
+    {name:'區別總覽（最佳組合）', headers:s1Headers, rows:s1Rows, widths:[16,12,15,18,18,13,12,10,11,11,9,10,10,13,12,10,12,12,13,12,10,12,12,13,13,14,22]},
+    {name:'全部合格組合明細', headers:s2Headers, rows:s2Rows, widths:[16,12,15,18,18,13,12,10,13,12,10,12,12,13,12,10,12,12,13,13,14,13,22]},
+    {name:'候選個人清單（AS_SAS）', headers:s3Headers, rows:s3Rows, widths:[16,12,15,18,13,12,8,20,18,10,13,13,13]},
+    {name:'條件與缺漏說明', headers:s4Headers, rows:s4Rows, widths:[28,56]},
+  ]);
+  const a=document.createElement('a');
+  const tag = selState.plant==='all'?'全廠區':(PLANT_MAP[selState.plant]?.short||selState.plant);
+  a.href=URL.createObjectURL(blob); a.download='2027台積電駐廠遴選_'+tag+'_'+new Date().toISOString().slice(0,10)+'.xlsx'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+};
+
+/* ==================== CLIENT-SIDE LOCAL XLSX IMPORTER ==================== */
+async function readZipEntries(buf){
+  const u8 = new Uint8Array(buf), dv = new DataView(buf);
+  // Find EOCD from end
+  let eocd = -1;
+  for(let i=u8.length-22; i>=Math.max(0, u8.length-65558); i--){
+    if(dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  }
+  if(eocd < 0) throw new Error('檔案不是有效的 .xlsx（找不到 ZIP 結尾標記）');
+  const cdSize = dv.getUint32(eocd+12, true);
+  const cdOffset = dv.getUint32(eocd+16, true);
+  const total = dv.getUint16(eocd+10, true);
+  const dec = new TextDecoder('utf-8');
+  const entries = new Map();
+  let p = cdOffset;
+  for(let i=0; i<total && p < cdOffset+cdSize; i++){
+    if(dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p+10, true);
+    const compSize = dv.getUint32(p+20, true);
+    const fnameLen = dv.getUint16(p+28, true);
+    const extraLen = dv.getUint16(p+30, true);
+    const cmtLen = dv.getUint16(p+32, true);
+    const locOff = dv.getUint32(p+42, true);
+    const name = dec.decode(u8.subarray(p+46, p+46+fnameLen));
+    entries.set(name, {method, compSize, locOff});
+    p += 46 + fnameLen + extraLen + cmtLen;
+  }
+  async function getText(name){
+    const e = entries.get(name);
+    if(!e) return null;
+    const lfNameLen = dv.getUint16(e.locOff+26, true);
+    const lfExtraLen = dv.getUint16(e.locOff+28, true);
+    const start = e.locOff + 30 + lfNameLen + lfExtraLen;
+    const comp = u8.subarray(start, start + e.compSize);
+    if(e.method === 0) return dec.decode(comp);
+    if(e.method === 8){
+      if(typeof DecompressionStream === 'undefined') throw new Error('此瀏覽器不支援解壓縮 .xlsx，請改用新版 Chrome / Edge，或使用「開啟最新版.cmd」。');
+      const ds = new DecompressionStream('deflate-raw');
+      const out = await new Response(new Blob([comp]).stream().pipeThrough(ds)).arrayBuffer();
+      return dec.decode(out);
+    }
+    throw new Error('不支援的 ZIP 壓縮格式：method='+e.method);
+  }
+  return {entries, getText};
+}
+function normPath(base, target){
+  if(target.startsWith('/')) return target.slice(1);
+  const parts = (base + target).split('/'), out = [];
+  for(const pt of parts){ if(pt==='.'||!pt) continue; if(pt==='..') out.pop(); else out.push(pt); }
+  return out.join('/');
+}
+function normIdJs(v){
+  let s = String(v??'').replace(/\ufeff|\u00a0/g,' ').trim();
+  if(['NULL','NONE','N/A','NA','-'].includes(s.toUpperCase())) return '';
+  const m = s.match(/^(\d+)\.0+$/); if(m) s = m[1];
+  return /^\d+$/.test(s) ? s.padStart(8,'0') : s;
+}
+function parseNumJs(v){
+  const s = String(v??'').replace(/\ufeff|\u00a0/g,' ').replaceAll(',','').trim();
+  if(!s || ['NULL','NONE','N/A','NA','-'].includes(s.toUpperCase())) return null;
+  const n = Number(s);
+  if(!Number.isFinite(n)) return null;
+  return Number.isInteger(n) ? n : Math.round(n*100)/100;
+}
+async function parseLocalXlsx(buf){
+  const {entries, getText} = await readZipEntries(buf);
+  const dp = new DOMParser();
+  const shared = [];
+  const ssTxt = await getText('xl/sharedStrings.xml');
+  if(ssTxt){
+    const ssDoc = dp.parseFromString(ssTxt, 'application/xml');
+    const sis = ssDoc.getElementsByTagNameNS('*','si');
+    for(let i=0; i<sis.length; i++){
+      const ts = sis[i].getElementsByTagNameNS('*','t');
+      let txt = ''; for(let j=0; j<ts.length; j++) txt += ts[j].textContent || '';
+      shared.push(txt);
+    }
+  }
+  const wbTxt = await getText('xl/workbook.xml');
+  const relTxt = await getText('xl/_rels/workbook.xml.rels');
+  if(!wbTxt || !relTxt) throw new Error('找不到活頁簿結構（workbook.xml）');
+  const relDoc = dp.parseFromString(relTxt, 'application/xml');
+  const rels = new Map();
+  const relNodes = relDoc.getElementsByTagNameNS('*','Relationship');
+  for(let i=0;i<relNodes.length;i++) rels.set(relNodes[i].getAttribute('Id'), relNodes[i].getAttribute('Target'));
+
+  const wbDoc = dp.parseFromString(wbTxt, 'application/xml');
+  const shNodes = wbDoc.getElementsByTagNameNS('*','sheet');
+  const HEADER_ALIASES = [
+    ['AGENT_NUMBER','業務員代碼','業務員編號'], ['職級'], ['姓名'],
+    ['區域','區域中心'], ['區部'], ['通訊處'], ['直屬主管','直屬主管代碼'],
+  ];
+  const yrRe = /^\s*(\d{4})\s*年?(?:\s*FYC)?\s*$/i;
+
+  for(let si=0; si<shNodes.length; si++){
+    const rid = shNodes[si].getAttribute('r:id') || shNodes[si].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+    const target = rels.get(rid); if(!target) continue;
+    const path = normPath('xl/', target);
+    if(!entries.has(path)) continue;
+    const xml = await getText(path);
+    const doc = dp.parseFromString(xml, 'application/xml');
+    const rowNodes = doc.getElementsByTagNameNS('*','row');
+    const rows = [];
+    for(let ri=0; ri<rowNodes.length; ri++){
+      const cells = {};
+      let hasAny = false;
+      const cNodes = rowNodes[ri].getElementsByTagNameNS('*','c');
+      for(let ci=0; ci<cNodes.length; ci++){
+        const c = cNodes[ci];
+        const ref = c.getAttribute('r') || '';
+        const colM = ref.match(/^([A-Za-z]+)/); if(!colM) continue;
+        const t = c.getAttribute('t') || '';
+        let val = '';
+        if(t === 'inlineStr'){
+          const ts = c.getElementsByTagNameNS('*','t');
+          for(let k=0;k<ts.length;k++) val += ts[k].textContent || '';
+        } else {
+          const vNode = c.getElementsByTagNameNS('*','v')[0];
+          if(vNode && vNode.textContent !== null){
+            val = vNode.textContent;
+            if(t === 's') val = shared[Number(val)] ?? '';
+          }
+        }
+        val = String(val).replace(/\ufeff|\u00a0/g,' ').trim();
+        if(val) hasAny = true;
+        cells[colM[1].toUpperCase()] = val;
+      }
+      if(hasAny) rows.push(cells);
+    }
+    for(let i=0; i<Math.min(20, rows.length); i++){
+      const hrow = rows[i];
+      const cols = HEADER_ALIASES.map(aliases => {
+        for(const [k,v] of Object.entries(hrow)) if(aliases.includes(v)) return k;
+        return null;
+      });
+      if(cols.some(x=>x===null)) continue;
+      const yrCols = [];
+      for(const [k,v] of Object.entries(hrow)){
+        if(cols.includes(k)) continue;
+        const m = v.match(yrRe);
+        if(m) yrCols.push([m[1], k]);
+      }
+      yrCols.sort((a,b)=>b[0].localeCompare(a[0]));
+      const years = yrCols.map(x=>x[0]);
+      const records = [], fycMap = {};
+      for(let r=i+1; r<rows.length; r++){
+        const rec = rows[r];
+        const vals = cols.map(c => rec[c] || '');
+        if(!vals.some(Boolean)) continue;
+        vals[0] = normIdJs(vals[0]); vals[6] = normIdJs(vals[6]);
+        if(!vals[0] || !vals[1] || !vals[2] || !vals[3] || !vals[4] || !vals[5]) continue;
+        records.push(vals);
+        if(yrCols.length){
+          const fv = yrCols.map(([,ck]) => parseNumJs(rec[ck]));
+          if(fv.some(x=>x!==null)) fycMap[vals[0]] = fv;
+        }
+      }
+      // Validate duplicate IDs & parent integrity
+      if(!records.length) throw new Error('工作表中找不到有效的人員資料');
+      const idSet = new Set();
+      for(const rc of records){ if(idSet.has(rc[0])) throw new Error('發現重複業務員代碼：'+rc[0]); idSet.add(rc[0]); }
+      const missingBoss = records.filter(rc => rc[6] && !idSet.has(rc[6]));
+      if(missingBoss.length) throw new Error(`有 ${missingBoss.length} 筆直屬主管代碼無法對應`);
+      return {records, fycObj:{years, rows:fycMap, mode:'local', loadedAt:new Date().toLocaleString('zh-TW'), totalRows:records.length, fycRows:Object.keys(fycMap).length}};
+    }
+  }
+  throw new Error('找不到必要欄位：業務員代碼、職級、姓名、區域、區部、通訊處、直屬主管');
+}
+
+$('importXlsxBtn').onclick = () => $('xlsxFile').click();
+$('xlsxFile').onchange = async e => {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if(!file) return;
+  const st = $('syncstatus');
+  st.className = 'syncstatus';
+  st.textContent = `正在於瀏覽器記憶體內解析「${file.name}」，請稍候…`;
+  try{
+    const buf = await file.arrayBuffer();
+    const {records, fycObj} = await parseLocalXlsx(buf);
+    raw = records; fycState = fycObj;
+    selState.expanded.clear(); selState.page = 1;
+    initAll();
+  } catch(err){
+    st.className = 'syncstatus err';
+    st.textContent = '匯入失敗：' + (err?.message || err);
+  }
+};
+
+
+/* ==================== CLOUD AUTO-SYNC (Cloudflare Pages / Netlify / GAS) ==================== */
+function hasPkSignature(buf){
+  if(!buf || buf.byteLength < 4) return false;
+  const u = new Uint8Array(buf, 0, 4);
+  return u[0]===0x50 && u[1]===0x4b && u[2]===0x03 && u[3]===0x04;
+}
+function base64ToArrayBuffer(b64){
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for(let i=0; i<bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+async function applySyncedBuffer(buf, sourceLabel){
+  const {records, fycObj} = await parseLocalXlsx(buf);
+  fycObj.mode = 'gdrive';
+  fycObj.loadedAt = new Date().toLocaleString('zh-TW');
+  fycObj.sourceLabel = sourceLabel;
+  raw = records;
+  fycState = fycObj;
+  selState.expanded.clear();
+  selState.page = 1;
+  initAll();
+}
+function isGasEnv(){
+  return typeof window.google !== 'undefined' && google.script && google.script.run;
+}
+async function tryCloudSync(isManual){
+  const st = $('syncstatus');
+  const btn = $('cloudSyncBtn');
+  if(location.protocol === 'file:' && !isGasEnv()){
+    if(isManual){
+      st.className = 'syncstatus partial';
+      st.textContent = '目前為本機 file:// 開啟模式，瀏覽器無法直接連線 Google Drive；請執行「開啟最新版.cmd」或按右上角匯入本機 Excel。';
+    }
+    return;
+  }
+  btn.disabled = true;
+  if(isManual){
+    st.className = 'syncstatus';
+    st.textContent = '正在透過雲端代理重新下載 Google Drive 最新 Excel，請稍候…';
+  }
+  try{
+    if(isGasEnv()){
+      await new Promise((resolve, reject) => {
+        google.script.run
+          .withSuccessHandler(async res => {
+            try{
+              if(!res || !res.base64) throw new Error('Apps Script 未回傳 Excel 內容');
+              const buf = base64ToArrayBuffer(res.base64);
+              if(!hasPkSignature(buf)) throw new Error('Google Drive 回傳內容不是有效 Excel');
+              await applySyncedBuffer(buf, 'Google Apps Script');
+              resolve();
+            } catch(e){ reject(e); }
+          })
+          .withFailureHandler(err => reject(new Error(err?.message || String(err))))
+          .getXlsxBase64();
+      });
+      return;
+    }
+    const resp = await fetch('/api/sync?t=' + Date.now(), {cache:'no-store'});
+    if(resp.status === 404){
+      if(isManual){
+        st.className = 'syncstatus partial';
+        st.textContent = '目前為純靜態託管（未啟用 /api/sync 後端函數），請按右上角「匯入本機 Excel (.xlsx)」手動更新，或改用含 Functions 的部署方式。';
+      }
+      return;
+    }
+    if(!resp.ok){
+      let msg = 'HTTP ' + resp.status;
+      try{
+        const j = await resp.json();
+        if(j && j.error) msg = j.error;
+      } catch(_){}
+      throw new Error(msg);
+    }
+    const buf = await resp.arrayBuffer();
+    if(!hasPkSignature(buf)) throw new Error('伺服器未回傳有效的 .xlsx 檔案（請確認 Google Drive 分享設定為知道連結者可檢視／下載）');
+    await applySyncedBuffer(buf, 'Google Drive 雲端同步');
+  } catch(err){
+    st.className = 'syncstatus err';
+    const fallbackNote = raw.length ? '（以下暫保留先前的離線快照資料，請勿誤判為最新業績）' : '';
+    st.textContent = '雲端同步失敗：' + (err?.message || err) + fallbackNote;
+  } finally {
+    btn.disabled = false;
+  }
+}
+$('cloudSyncBtn').onclick = () => tryCloudSync(true);
+function initCloudSyncOnBoot(){
+  const isOnline = location.protocol === 'http:' || location.protocol === 'https:' || isGasEnv();
+  $('cloudSyncBtn').classList.toggle('hidden', !isOnline);
+  if(isOnline && fycState.mode !== 'gdrive'){
+    tryCloudSync(false);
+  }
+}
+
+/* ==================== INIT ==================== */
+function initAll(){
+  buildGraph();
+  updateHeaderAndStatus();
+  populateSelSelects();
+  renderSelection();
+  // Init Org tab
+  const firstReg = regionOrder.find(r=>group.has(r));
+  if(firstReg) chooseRegion(group.has(region)?region:firstReg);
+  // Init Stats tab
+  reportRanks = [...new Set([...people.values()].map(p=>p.rank))].sort();
+  if(!chosenRanks.size) chosenRanks = new Set(['SUM','UM'].filter(x=>reportRanks.includes(x)));
+  rankControls(); setReportScope();
+}
+initAll();
+initCloudSyncOnBoot();
+</script></body></html>

@@ -1,0 +1,48 @@
+業務組織圖｜2027 台積電駐廠人員遴選 — 網頁部署包
+
+GitHub Pages
+- 發布目錄為儲存庫 main 分支的 /docs，首頁每次開啟時會透過同步服務即時讀取指定的 Google Drive 原始資料。
+- 開啟網頁即自動更新。也可按右上角「重新讀取資料」。
+
+資料夾結構
+- public/index.html                → 網頁主程式（部署於支援 /api/sync 的環境時會自動同步 Google Drive）
+- functions/api/sync.js          → Cloudflare Pages Functions 後端代理（解決瀏覽器 CORS）
+- netlify.toml                   → Netlify 部署與 /api/sync 轉址設定
+- netlify/functions/sync.js      → Netlify Functions 後端代理（解決瀏覽器 CORS）
+- Google_Apps_Script/Code.gs     → Google Apps Script 後端（直接用 DriveApp 讀檔，免公開連結）
+- Google_Apps_Script/Index.html  → Google Apps Script 輕量版前端
+
+====================================================
+方式一：Cloudflare Pages（推薦・含自動同步 Google Drive）
+====================================================
+1. 將本資料夾推到你的 GitHub 私有／公開儲存庫（保留 public/ 與 functions/ 兩層結構）。
+2. 在 Cloudflare Pages 連結該儲存庫，設定：
+   - Framework preset：None
+   - Build command：（留空）
+   - Build output directory：public
+   - 在環境變數 GDRIVE_FILE_ID 填入已獲授權使用且可公開下載的 Google Drive 檔案 ID。
+3. 部署完成後開啟網址，網頁會自動呼叫 /api/sync 抓取最新完整 15,385 人 Excel（含全部年度 FYC）。
+4. 權限提醒：若不希望外部看到組織資料，建議加上 Cloudflare Access 限制存取。
+
+====================================================
+方式二：Netlify（含自動同步 / 或純靜態拖放）
+====================================================
+A. 含自動同步：
+   1. 將本資料夾推到 GitHub 並於 Netlify 匯入（會自動讀取 netlify.toml 並啟用 /api/sync）。
+   2. 在環境變數 GDRIVE_FILE_ID 填入已獲授權使用且可公開下載的 Google Drive 檔案 ID。
+   （註：若未來原始 組織圖.xlsx 檔案成長到非常大，可能觸發 Serverless 函數回應大小限制，屆時建議改用 Cloudflare Pages 或 Google Apps Script。）
+B. 最快純靜態（免 GitHub、無自動同步）：
+   - 直接把 public 資料夾拖進 Netlify Drop 即可取得網址。可按右上角「匯入本機 Excel (.xlsx)」載入資料。
+
+====================================================
+方式三：Google Apps Script（免開通任何雲端平台、最私密）
+====================================================
+1. 前往 https://script.google.com/ 建立新專案。
+2. 將 Google_Apps_Script/Code.gs 內容貼入 Code.gs。
+3. 左側「檔案 ＋」新增 HTML，命名為 Index，貼入 Google_Apps_Script/Index.html 內容。
+4. 在「專案設定」的指令碼屬性設定 GDRIVE_FILE_ID。
+5. 右上角「部署」→「新增部署作業」→ 選「網頁應用程式」→ 設定執行身分為「我」、誰可以存取選「只有我自己」或公司網域成員 → 部署即可取得專屬 HTTPS 網址。
+6. 優點：不必把 Google Drive 的 組織圖.xlsx 設成公開下載，也能直接讀取最新檔案並免除 CORS 限制。
+
+資安提醒
+本系統資料包含公司內部組織架構、遮罩姓名與 FYC 業績數字；部署到外部平台前，請務必確認已啟用適當的存取控制（例如密碼保護、Cloudflare Access 或 Google 登入限制），避免未授權連結外流。
